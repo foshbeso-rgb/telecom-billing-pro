@@ -9,16 +9,11 @@ from datetime import datetime, timedelta
 # إعداد الصفحة
 st.set_page_config(page_title="Telecom Billing Pro | نظام محاسبة المكالمات", page_icon="🔒", layout="wide")
 
-# --- 1. تنسيقات CSS الاحترافية وضبط الاتجاه العربي (RTL) وإخفاء شريط GitHub ---
+# --- 1. تنسيقات CSS الاحترافية (RTL + بطاقات الأسعار + إخفاء شريط GitHub) ---
 st.markdown("""
 <style>
-    /* إخفاء شريط أدوات Streamlit وأيقونة GitHub عن العملاء */
-    [data-testid="stToolbar"] {
-        visibility: hidden;
-    }
-    footer {
-        visibility: hidden;
-    }
+    [data-testid="stToolbar"] { visibility: hidden; }
+    footer { visibility: hidden; }
     .stApp, .main, [data-testid="stSidebar"] {
         direction: rtl;
         text-align: right;
@@ -31,27 +26,41 @@ st.markdown("""
         border-radius: 10px;
         box-shadow: 0 2px 4px rgba(0,0,0,0.04);
     }
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-    }
+    .stTabs [data-baseweb="tab-list"] { gap: 8px; }
     .stTabs [data-baseweb="tab"] {
         background-color: #f1f3f5;
         border-radius: 8px 8px 0 0;
-        padding: 10px 18px;
+        padding: 10px 16px;
         font-weight: bold;
     }
     .stTabs [aria-selected="true"] {
         background-color: #0d6efd !important;
         color: white !important;
     }
+    .pricing-card {
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        padding: 20px;
+        background-color: #ffffff;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        height: 100%;
+    }
+    .pricing-card-pro {
+        border: 2px solid #0d6efd;
+        border-radius: 12px;
+        padding: 20px;
+        background-color: #f8fbff;
+        box-shadow: 0 6px 15px rgba(13,110,253,0.12);
+        height: 100%;
+    }
 </style>
 """, unsafe_allow_html=True)
 
-
-# --- 2. إعداد قاعدة البيانات المؤمنة بنظام الاشتراكات والتواريخ ---
-conn = sqlite3.connect("telecom_billing_v3.db", check_same_thread=False)
+# --- 2. إعداد قاعدة البيانات المؤمنة (الإصدار الرابع المتكامل) ---
+conn = sqlite3.connect("telecom_billing_v4.db", check_same_thread=False)
 c = conn.cursor()
 
+# جدول المستخدمين والشركات مع الحد الأقصى للموظفين (max_employees)
 c.execute('''
     CREATE TABLE IF NOT EXISTS users (
         username TEXT PRIMARY KEY,
@@ -60,12 +69,25 @@ c.execute('''
         phone TEXT,
         plan_name TEXT,
         plan_days INTEGER,
+        max_employees INTEGER DEFAULT 5,
         start_date TEXT,
         end_date TEXT,
         is_active INTEGER DEFAULT 0
     )
 ''')
 
+# جدول دليل ربط أرقام خطوط الشركة بأسماء الموظفين وشبكاتهم
+c.execute('''
+    CREATE TABLE IF NOT EXISTS employee_lines (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        owner_username TEXT,
+        line_number TEXT,
+        employee_name TEXT,
+        network TEXT
+    )
+''')
+
+# جدول الفواتير المعزولة
 c.execute('''
     CREATE TABLE IF NOT EXISTS invoices (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -82,20 +104,20 @@ c.execute('''
 def hash_password(password):
     return hashlib.sha256(str.encode(password)).hexdigest()
 
-# حساب المدير الافتراضي (أنت): admin / Fouad@2027
+# حساب المدير الافتراضي: admin / Fouad@2027
 c.execute("""INSERT OR IGNORE INTO users 
-             (username, password_hash, company_name, phone, plan_name, plan_days, start_date, end_date, is_active) 
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-          ("admin", hash_password("Fouad@2027"), "الإدارة العامة (المطور)", "01000000000", "اشتراك دائم", 3650, "2027-01-01", "2037-01-01", 1))
+             (username, password_hash, company_name, phone, plan_name, plan_days, max_employees, start_date, end_date, is_active) 
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+          ("admin", hash_password("Fouad@2027"), "الإدارة العامة (المطور)", "01000000000", "اشتراك دائم", 3650, 9999, "2027-01-01", "2037-01-01", 1))
 conn.commit()
 
-# باقات الاشتراك المحدّثة وفق أسعار السوق المصري (2027)
-PLANS = {
-    "تجربة مجانية (7 أيام)": 7,
-    "باقة الشركات الصغيرة - حتى 5 موظفين (1,200 ج.م / 30 يوم)": 30,
-    "باقة الشركات المتوسطة - حتى 15 موظف (2,500 ج.م / 30 يوم)": 30,
-    "باقة الشركات الكبرى - مفتوح (5,000 ج.م / 30 يوم)": 30,
-    "الباقة السنوية المتكاملة (24,000 ج.م / 365 يوم)": 365
+# تعريف الباقات ومميزاتها وحدودها
+PLANS_INFO = {
+    "تجربة مجانية (7 أيام - حتى 5 موظفين)": {"days": 7, "max_emp": 5},
+    "باقة الشركات الصغيرة - حتى 5 موظفين (1,200 ج.م / شهرياً)": {"days": 30, "max_emp": 5},
+    "باقة الشركات المتوسطة - حتى 15 موظف (2,500 ج.م / شهرياً)": {"days": 30, "max_emp": 15},
+    "باقة الشركات الكبرى - مفتوح (5,000 ج.م / شهرياً)": {"days": 30, "max_emp": 9999},
+    "الباقة السنوية المتكاملة - مفتوح (24,000 ج.م / سنوياً)": {"days": 365, "max_emp": 9999}
 }
 
 # --- 3. إدارة الجلسة ---
@@ -105,15 +127,16 @@ if "logged_in" not in st.session_state:
     st.session_state.company_name = ""
     st.session_state.end_date = ""
     st.session_state.plan_name = ""
+    st.session_state.max_employees = 5
 
-# --- 4. بوابة الدخول وتسجيل الشركات الجديدة ---
+# --- 4. بوابة الدخول وعرض باقات الاشتراك الاحترافية ---
 if not st.session_state.logged_in:
-    st.markdown("<h2 style='text-align: center; color: #0d6efd;'>🔒 بوابة الدخول لنظام محاسبة مكالمات الشركات</h2>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align: center; color: #6c757d;'>منصة متكاملة لإدارة ومراقبة استهلاك خطوط الموظفين بالثانية.</p>", unsafe_allow_html=True)
+    st.markdown("<h2 style='text-align: center; color: #0d6efd;'>🔒 منصة Telecom Billing Pro لمحاسبة مكالمات الشركات</h2>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align: center; color: #6c757d;'>راقب استهلاك خطوط موظفيك بالثانية، امنع هدر الباقات، وأصدر فواتيرك بضغطة زر.</p>", unsafe_allow_html=True)
     
-    col1, col2, col3 = st.columns([1, 1.6, 1])
+    col1, col2, col3 = st.columns([1, 1.8, 1])
     with col2:
-        auth_tab1, auth_tab2 = st.tabs(["🔑 تسجيل الدخول", "🏢 تسجيل شركة جديدة"])
+        auth_tab1, auth_tab2, auth_tab3 = st.tabs(["🔑 تسجيل الدخول", "🏢 تسجيل شركة جديدة", "💎 الباقات والمميزات"])
         
         with auth_tab1:
             with st.form("login_form"):
@@ -122,7 +145,7 @@ if not st.session_state.logged_in:
                 submit_btn = st.form_submit_button("دخول للنظام 🔓", use_container_width=True, type="primary")
                 
                 if submit_btn:
-                    c.execute("SELECT password_hash, company_name, is_active, end_date, plan_name FROM users WHERE username = ?", (user_input.strip(),))
+                    c.execute("SELECT password_hash, company_name, is_active, end_date, plan_name, max_employees FROM users WHERE username = ?", (user_input.strip(),))
                     record = c.fetchone()
                     if record and record[0] == hash_password(pass_input):
                         is_active = record[2]
@@ -141,6 +164,7 @@ if not st.session_state.logged_in:
                             st.session_state.company_name = record[1]
                             st.session_state.end_date = end_date_str
                             st.session_state.plan_name = record[4]
+                            st.session_state.max_employees = record[5] if record[5] else 5
                             st.rerun()
                         else:
                             if end_date_str:
@@ -149,14 +173,13 @@ if not st.session_state.logged_in:
                                 st.warning("⏳ حساب شركتك مسجل بنجاح ولكنه بانتظار التفعيل من الإدارة. سنتواصل معك قريباً.")
                     else:
                         st.error("❌ اسم المستخدم أو كلمة المرور غير صحيحة.")
-            st.caption("نسيت كلمة المرور؟ تواصل مع إدارة النظام من رقم هاتفك المسجل لإعادة تعيينها فوراً.")
 
         with auth_tab2:
             with st.form("register_form"):
                 st.caption("اختر الباقة المناسبة وسجّل بيانات شركتك، وسيتم التواصل معك لتفعيل الحساب فوراً.")
                 reg_comp = st.text_input("اسم الشركة / المؤسسة:")
                 reg_phone = st.text_input("رقم هاتف التواصل (واتساب / اتصال):")
-                reg_plan = st.selectbox("اختر الباقة المطلوبة:", list(PLANS.keys()))
+                reg_plan = st.selectbox("اختر الباقة المطلوبة:", list(PLANS_INFO.keys()))
                 reg_user = st.text_input("اختر اسم مستخدم للدخول (حروف إنجليزية بدون مسافات):")
                 reg_pass = st.text_input("اختر كلمة مرور قوية:", type="password")
                 reg_btn = st.form_submit_button("إرسال طلب الاشتراك ✅", use_container_width=True)
@@ -164,17 +187,61 @@ if not st.session_state.logged_in:
                 if reg_btn:
                     if reg_comp and reg_phone and reg_user and reg_pass:
                         try:
-                            days = PLANS[reg_plan]
+                            p_data = PLANS_INFO[reg_plan]
                             c.execute("""INSERT INTO users 
-                                         (username, password_hash, company_name, phone, plan_name, plan_days, is_active) 
-                                         VALUES (?, ?, ?, ?, ?, ?, 0)""",
-                                      (reg_user.strip(), hash_password(reg_pass), reg_comp.strip(), reg_phone.strip(), reg_plan, days))
+                                         (username, password_hash, company_name, phone, plan_name, plan_days, max_employees, is_active) 
+                                         VALUES (?, ?, ?, ?, ?, ?, ?, 0)""",
+                                      (reg_user.strip(), hash_password(reg_pass), reg_comp.strip(), reg_phone.strip(), reg_plan, p_data["days"], p_data["max_emp"]))
                             conn.commit()
-                            st.success(f"🎉 تم تسجيل طلب ({reg_comp}) على ({reg_plan}) بنجاح! سنتواصل معك على رقمك لتفعيل الحساب.")
+                            st.success(f"🎉 تم تسجيل طلب ({reg_comp}) على ({reg_plan}) بنجاح! سنتواصل معك لتفعيل الحساب.")
                         except sqlite3.IntegrityError:
                             st.error("⚠️ اسم المستخدم هذا مستخدم بالفعل، يرجى اختيار اسم آخر.")
                     else:
                         st.warning("يرجى ملء جميع الحقول المطلوبة.")
+
+        with auth_tab3:
+            st.markdown("### اختر الباقة المناسبة لحجم فريقك")
+            p1, p2, p3 = st.columns(3)
+            with p1:
+                st.markdown("""
+                <div class="pricing-card">
+                    <h4 style="color:#0d6efd;">🥉 باقة الشركات الصغيرة</h4>
+                    <h3>1,200 ج.م <small>/ شهرياً</small></h3>
+                    <hr>
+                    <p>✅ حتى <b>5 موظفين / خطوط</b></p>
+                    <p>✅ حساب المكالمات بالثانية</p>
+                    <p>✅ دعم جميع الشبكات المصرية</p>
+                    <p>✅ دليل ربط أرقام الخطوط بالموظفين</p>
+                    <p>✅ إصدار فواتير ضريبية PDF</p>
+                </div>
+                """, unsafe_allow_html=True)
+            with p2:
+                st.markdown("""
+                <div class="pricing-card-pro">
+                    <span style="background:#0d6efd; color:white; padding:2px 8px; border-radius:5px; font-size:0.8em;">الأكثر طلباً</span>
+                    <h4 style="color:#0d6efd; margin-top:5px;">🥈 الباقة المتوسطة</h4>
+                    <h3>2,500 ج.م <small>/ شهرياً</small></h3>
+                    <hr>
+                    <p>✅ حتى <b>15 موظف / خط</b></p>
+                    <p>✅ رفع ملفات متعددة دفعة واحدة</p>
+                    <p>✅ حساب الباقات المجمعة والفردية</p>
+                    <p>✅ تقارير أداء ومقارنة الموظفين</p>
+                    <p>✅ دعم فني مباشر عبر واتساب</p>
+                </div>
+                """, unsafe_allow_html=True)
+            with p3:
+                st.markdown("""
+                <div class="pricing-card">
+                    <h4 style="color:#0d6efd;">🥇 باقة الشركات الكبرى</h4>
+                    <h3>5,000 ج.م <small>/ شهرياً</small></h3>
+                    <hr>
+                    <p>✅ <b>عدد مفتوح</b> من الموظفين</p>
+                    <p>✅ مثالية لمراكز الكول سنتر</p>
+                    <p>✅ أرشيف غير محدود للفواتير</p>
+                    <p>✅ تخصيص كامل لمعاملات الشبكات</p>
+                    <p>✅ أولوية قصوى في الدعم الفني</p>
+                </div>
+                """, unsafe_allow_html=True)
     st.stop()
 
 # =====================================================================
@@ -186,25 +253,17 @@ st.sidebar.success(f"مرحباً، {st.session_state.company_name}")
 if st.session_state.username != "admin" and st.session_state.end_date:
     end_dt = datetime.strptime(st.session_state.end_date, "%Y-%m-%d").date()
     days_left = (end_dt - datetime.now().date()).days
-    if days_left <= 3:
-        st.sidebar.error(f"⚠️ تنبيه: متبقي {days_left} أيام على انتهاء اشتراكك ({st.session_state.end_date})")
-    else:
-        st.sidebar.info(f"📅 الباقة: {st.session_state.plan_name}\n\n⏳ متبقي: **{days_left} يوم** (ينتهي في {st.session_state.end_date})")
+    max_emp_text = "مفتوح" if st.session_state.max_employees >= 9000 else f"{st.session_state.max_employees} موظفين"
+    st.sidebar.info(f"📅 الباقة: {st.session_state.plan_name}\n\n👥 الحد المسموح: **{max_emp_text}**\n\n⏳ متبقي: **{days_left} يوم**")
 
-# --- دليل الاستخدام المدمج في القائمة الجانبية لتوفير مساحة الشاشة ---
 with st.sidebar.expander("📖 دليل الاستخدام السريع"):
     st.markdown("""
-    **1. تجهيز الملفات (CSV):**
-    * صدّر سجل المكالمات من السنترال أو تطبيق الهاتف بصيغة CSV.
-    * سمِّ كل ملف باسم الموظف (مثل: `أحمد.csv`).
+    **1. ربط أرقام خطوط الشركة (ميزة ذكية):**
+    * افتح تبويب **دليل خطوط الموظفين** وسجّل رقم كل خط بيزنس مع اسم الموظف، وسيتعرف النظام على شبكة خطه تلقائياً.
 
-    **2. ضبط الباقة:**
-    * اختر **باقة موحدة** إذا كان الرصيد مشتركاً، أو **باقة مستقلة** لكل موظف.
-    * حدد الشبكة، رصيد الوحدات، وسعر الدقيقة الإضافية.
-
-    **3. الحساب والفاتورة:**
-    * ارفع الملفات دفعة واحدة، وسيتم استبعاد المكالمات الـ `0` ثانية وحساب كل موظف تلقائياً.
-    * اختر اسم الموظف أو الشركة بالكامل من تبويب **الفاتورة الرسمية** لطباعتها أو حفظها.
+    **2. تجهيز ورفع الملفات (CSV):**
+    * ارفع ملف السنترال الموحد أو ملفات هواتف الموظفين دفعة واحدة.
+    * يلتزم النظام بالحد الأقصى لعدد الموظفين المسموح في باقتك.
     """)
 
 with st.sidebar.expander("🔑 تغيير كلمة المرور الخاصة بك"):
@@ -230,7 +289,7 @@ billing_mode = st.sidebar.radio(
     ["باقة شركات موحدة (مجمّعة لكل الموظفين)", "باقة مستقلة لكل موظف (باقة باقة)"]
 )
 
-home_network = st.sidebar.selectbox("شبكة الخط الأساسية:", ["Vodafone", "Orange", "Etisalat", "WE"])
+default_home_network = st.sidebar.selectbox("الشبكة الافتراضية (للخطوط غير المسجلة بالدليل):", ["Vodafone", "Orange", "Etisalat", "WE"])
 bundle_label = "رصيد الباقة الإجمالي للشركة (وحدات):" if "موحدة" in billing_mode else "رصيد باقة الموظف الواحد (وحدات):"
 bundle_units = st.sidebar.number_input(bundle_label, min_value=0, value=1000, step=100)
 
@@ -256,15 +315,24 @@ def get_network(phone_number):
     elif num.startswith("015"): return "WE"
     return "أرضي / أخرى"
 
+# جلب دليل خطوط الشركة لربط الأرقام بأسماء الموظفين وشبكاتهم تلقائياً
+def get_company_line_directory(owner_user):
+    c.execute("SELECT line_number, employee_name, network FROM employee_lines WHERE owner_username = ?", (owner_user,))
+    rows = c.fetchall()
+    directory = {}
+    for line_num, emp_name, net in rows:
+        directory[format_phone(line_num)] = {"name": emp_name, "network": net}
+    return directory
+
 def standardize_columns(df, default_emp_name="موظف"):
     col_map = {}
     for col in df.columns:
         c_lower = str(col).strip().lower()
-        if c_lower in ["الرقم", "number", "phone", "phone number", "address"]:
+        if c_lower in ["الرقم", "number", "phone", "phone number", "address", "destination", "called"]:
             col_map[col] = "الرقم"
         elif c_lower in ["المدة_بالثانية", "duration", "duration (sec)", "seconds"]:
             col_map[col] = "المدة_بالثانية"
-        elif c_lower in ["الموظف", "employee", "agent", "extension"]:
+        elif c_lower in ["الموظف", "employee", "agent", "extension", "caller", "source", "from"]:
             col_map[col] = "الموظف"
         elif c_lower in ["name", "contact", "الاسم"]:
             col_map[col] = "اسم_العميل"
@@ -275,8 +343,8 @@ def standardize_columns(df, default_emp_name="موظف"):
         df["الموظف"] = default_emp_name
     return df
 
-def generate_sample_csv(num_rows=50):
-    employees = ["أحمد علي", "سارة محمود", "كريم حسن", "منى طارق", "محمود سامي"]
+def generate_sample_csv(num_rows=30):
+    employees = ["أحمد علي", "سارة محمود", "كريم حسن", "منى طارق"]
     prefixes = ["010", "011", "012", "015"]
     data = []
     for _ in range(num_rows):
@@ -286,7 +354,7 @@ def generate_sample_csv(num_rows=50):
         data.append({"الموظف": emp, "الرقم": num, "المدة_بالثانية": dur})
     return pd.DataFrame(data)
 
-def process_outgoing_billing(df, mode):
+def process_outgoing_billing(df, mode, line_dir):
     if "النوع" in df.columns:
         df = df[df["النوع"].astype(str).str.lower().isin(["outgoing", "2", "صادرة", "صادر"])]
 
@@ -302,17 +370,28 @@ def process_outgoing_billing(df, mode):
         if ignore_zero_calls and duration_sec == 0:
             continue
 
-        emp = row.get("الموظف", "موظف")
-        if pd.isna(emp) or str(emp).strip() == "": emp = "موظف"
-        emp = str(emp).strip()
+        raw_emp = str(row.get("الموظف", "موظف")).strip()
+        if pd.isna(raw_emp) or raw_emp == "": raw_emp = "موظف"
+
+        # التحقق مما إذا كان الحقل يحتوي على رقم خط مسجل في دليل الشركة
+        formatted_emp_num = format_phone(raw_emp)
+        if formatted_emp_num in line_dir:
+            emp = line_dir[formatted_emp_num]["name"]
+            emp_home_net = line_dir[formatted_emp_num]["network"]
+        else:
+            emp = raw_emp
+            # إذا كان اسم الموظف نفسه رقماً (ولم يُسجل في الدليل)، نكتشف شبكته تلقائياً
+            detected_emp_net = get_network(formatted_emp_num)
+            emp_home_net = detected_emp_net if detected_emp_net != "أرضي / أخرى" else default_home_network
 
         client_name = row.get("اسم_العميل", "غير مسجل")
         if pd.isna(client_name) or str(client_name).strip() == "": client_name = "غير مسجل"
 
         number = format_phone(row["الرقم"])
-        network = get_network(number)
+        target_network = get_network(number)
 
-        multiplier = 1 if network == home_network else other_net_multiplier
+        # المقارنة بين شبكة خط الموظف وشبكة الرقم المطلوب
+        multiplier = 1 if target_network == emp_home_net else other_net_multiplier
         required_unit_sec = duration_sec * multiplier
 
         if is_pooled:
@@ -342,9 +421,10 @@ def process_outgoing_billing(df, mode):
 
         results.append({
             "الموظف": emp,
+            "شبكة خط الموظف": emp_home_net,
             "العميل المطلوب": client_name,
             "رقم الهاتف": number,
-            "الشبكة": network,
+            "شبكة العميل": target_network,
             "المدة (ثانية)": duration_sec,
             "الوحدات المستهلكة": consumed_units,
             "ثواني خارج الباقة": extra_sec,
@@ -380,9 +460,17 @@ if uploaded_files:
         all_dfs.append(temp_df)
     calls_df = pd.concat(all_dfs, ignore_index=True)
 else:
-    calls_df = generate_sample_csv(30)
+    calls_df = generate_sample_csv(25)
 
-report_df, subtotal_cost, remaining_units_final = process_outgoing_billing(calls_df, billing_mode)
+line_directory = get_company_line_directory(st.session_state.username)
+report_df, subtotal_cost, remaining_units_final = process_outgoing_billing(calls_df, billing_mode, line_directory)
+
+# --- التحقق من الحد الأقصى للموظفين المسموح به في باقة العميل (Quota Enforcement) ---
+detected_emp_count = report_df["الموظف"].nunique() if not report_df.empty else 0
+if st.session_state.username != "admin" and detected_emp_count > st.session_state.max_employees:
+    st.error(f"⛔ **تجاوز الحد المسموح في باقتك!**\n\nالملفات المرفوعة تحتوي على **{detected_emp_count} موظفين**، بينما باقتك الحالية ({st.session_state.plan_name}) تسمح بـ **{st.session_state.max_employees} موظفين** كحد أقصى.\n\nيرجى تقليل عدد الملفات/الموظفين أو التواصل مع الإدارة لترقية باقتك.")
+    st.stop()
+
 total_sec_sum = int(report_df["المدة (ثانية)"].sum()) if not report_df.empty else 0
 tax_amount = round(subtotal_cost * (tax_rate / 100), 2)
 final_total = round(subtotal_cost + tax_amount, 2)
@@ -391,6 +479,7 @@ tab_names = [
     "📊 استهلاك الموظفين والملخص", 
     "📋 السجل التفصيلي والبحث", 
     "🧾 الفاتورة الرسمية", 
+    "📱 دليل خطوط الموظفين",
     "🗄️ أرشيف فواتيرك"
 ]
 if st.session_state.username == "admin":
@@ -407,7 +496,7 @@ with tabs[0]:
 
     if not report_df.empty:
         st.subheader("👥 تقرير أداء واستهلاك كل موظف")
-        emp_summary = report_df.groupby("الموظف").agg(
+        emp_summary = report_df.groupby(["الموظف", "شبكة خط الموظف"]).agg(
             عدد_المكالمات=("رقم الهاتف", "count"),
             إجمالي_الثواني=("المدة (ثانية)", "sum"),
             إجمالي_الدقائق=("المدة (ثانية)", lambda x: round(x.sum()/60, 1)),
@@ -439,15 +528,13 @@ with tabs[1]:
 
 with tabs[2]:
     invoice_date = datetime.now().strftime("%Y-%m-%d")
-    
-    # اختيار إصدار الفاتورة للشركة بالكامل أو لموظف محدد
     inv_scope_list = ["الشركة بالكامل (جميع الموظفين)"] + (list(report_df["الموظف"].unique()) if not report_df.empty else [])
     selected_invoice_target = st.selectbox("اختر الجهة المراد إصدار الفاتورة لها:", inv_scope_list)
 
     if selected_invoice_target == "الشركة بالكامل (جميع الموظفين)" or report_df.empty:
         inv_df = report_df
         inv_title = company_name
-        inv_emp_count = f"{report_df['الموظف'].nunique() if not report_df.empty else 0} موظف"
+        inv_emp_count = f"{detected_emp_count} موظف"
     else:
         inv_df = report_df[report_df["الموظف"] == selected_invoice_target]
         inv_title = f"{company_name} — الموظف: {selected_invoice_target}"
@@ -481,7 +568,39 @@ with tabs[2]:
         conn.commit()
         st.success(f"تم حفظ فاتورة ({inv_title}) في أرشيفك الخاص بنجاح!")
 
+# --- 6. تبويب دليل خطوط الشركة (لربط الأرقام بالموظفين والشبكات تلقائياً) ---
 with tabs[3]:
+    st.subheader("📱 دليل ربط أرقام خطوط الشركة بأسماء الموظفين")
+    st.info("إذا كانت خطوط شركتك مسجلة بأرقام فقط (ومن شبكات مختلفة)، أضف كل رقم واسم الموظف المستلم له هنا ليتعرف عليه النظام وشبكته تلقائياً عند رفع أي ملف.")
+    
+    with st.form("add_line_form"):
+        l_col1, l_col2, l_col3 = st.columns([2, 2, 1])
+        with l_col1:
+            new_line_num = st.text_input("رقم خط الشركة (مثال: 01012345678):")
+        with l_col2:
+            new_line_emp = st.text_input("اسم الموظف المستلم للخط:")
+        with l_col3:
+            st.write("")
+            st.write("")
+            add_line_btn = st.form_submit_button("إضافة للدليل ➕", use_container_width=True)
+            
+        if add_line_btn:
+            if new_line_num and new_line_emp:
+                f_num = format_phone(new_line_num)
+                det_net = get_network(f_num)
+                c.execute("INSERT INTO employee_lines (owner_username, line_number, employee_name, network) VALUES (?, ?, ?, ?)",
+                          (st.session_state.username, f_num, new_line_emp.strip(), det_net))
+                conn.commit()
+                st.success(f"تم ربط الرقم {f_num} ({det_net}) بالموظف {new_line_emp}!")
+                st.rerun()
+            else:
+                st.warning("يرجى إدخال رقم الخط واسم الموظف.")
+
+    lines_df = pd.read_sql_query("SELECT id AS 'م', line_number AS 'رقم الخط', employee_name AS 'الموظف المستلم', network AS 'الشبكة المكتشفة' FROM employee_lines WHERE owner_username = ?", conn, params=(st.session_state.username,))
+    if not lines_df.empty:
+        st.dataframe(lines_df, use_container_width=True, hide_index=True)
+
+with tabs[4]:
     st.subheader(f"🗄️ الفواتير المحفوظة الخاصة بـ ({st.session_state.company_name})")
     query = "SELECT id AS 'رقم الفاتورة', company_name AS 'اسم الشركة', date AS 'التاريخ', total_seconds AS 'الثواني', final_total AS 'الإجمالي النهائي' FROM invoices WHERE owner_username = ? ORDER BY id DESC"
     saved_invoices = pd.read_sql_query(query, conn, params=(st.session_state.username,))
@@ -490,16 +609,16 @@ with tabs[3]:
     else:
         st.dataframe(saved_invoices, use_container_width=True, hide_index=True)
 
-# --- 6. لوحة تحكم الأدمن (تفعيل + إيقاف + حذف نهائي + استعادة باسورد) ---
+# --- 7. لوحة تحكم الأدمن (تفعيل + تعديل عدد الموظفين + حذف + استعادة باسورد) ---
 if st.session_state.username == "admin":
-    with tabs[4]:
+    with tabs[5]:
         st.subheader("👑 إدارة طلبات واشتراكات الشركات")
         all_users = pd.read_sql_query("""
             SELECT username AS 'المستخدم', 
                    company_name AS 'الشركة', 
                    phone AS 'الهاتف', 
                    plan_name AS 'الباقة المختارة',
-                   start_date AS 'تاريخ التفعيل',
+                   max_employees AS 'الحد الأقصى للموظفين',
                    end_date AS 'تاريخ الانتهاء',
                    is_active AS 'الحالة (1=نشط، 0=موقوف)' 
             FROM users WHERE username != 'admin'
@@ -511,18 +630,22 @@ if st.session_state.username == "admin":
             col_act1, col_act2 = st.columns(2)
             with col_act1:
                 target_user = st.selectbox("اختر حساب شركة للتحكم به:", all_users["المستخدم"].tolist())
-                custom_days = st.selectbox("مدة التفعيل / التجديد:", [7, 30, 90, 365], index=1, format_func=lambda x: f"{x} يوم")
+                c_sub1, c_sub2 = st.columns(2)
+                with c_sub1:
+                    custom_days = st.selectbox("مدة التفعيل / التجديد:", [7, 30, 90, 365], index=1, format_func=lambda x: f"{x} يوم")
+                with c_sub2:
+                    custom_max_emp = st.selectbox("الحد الأقصى للموظفين:", [5, 15, 50, 9999], format_func=lambda x: "مفتوح" if x == 9999 else f"{x} موظفين")
             with col_act2:
                 st.write("إجراءات الاشتراك:")
                 b1, b2, b3 = st.columns(3)
                 with b1:
-                    if st.button("✅ تفعيل / تجديد", use_container_width=True, type="primary"):
+                    if st.button("✅ تفعيل / ترقية", use_container_width=True, type="primary"):
                         today = datetime.now().date()
                         expiry = today + timedelta(days=custom_days)
-                        c.execute("UPDATE users SET is_active = 1, start_date = ?, end_date = ? WHERE username = ?",
-                                  (today.strftime("%Y-%m-%d"), expiry.strftime("%Y-%m-%d"), target_user))
+                        c.execute("UPDATE users SET is_active = 1, start_date = ?, end_date = ?, max_employees = ? WHERE username = ?",
+                                  (today.strftime("%Y-%m-%d"), expiry.strftime("%Y-%m-%d"), custom_max_emp, target_user))
                         conn.commit()
-                        st.success(f"تم تفعيل ({target_user}) لمدة {custom_days} يوم حتى تاريخ {expiry}!")
+                        st.success(f"تم تفعيل ({target_user}) حتى {expiry} بحد أقصى {custom_max_emp} موظف!")
                         st.rerun()
                 with b2:
                     if st.button("⛔ إيقاف مؤقت", use_container_width=True):
@@ -534,6 +657,7 @@ if st.session_state.username == "admin":
                     if st.button("🗑️ حذف نهائي", use_container_width=True):
                         c.execute("DELETE FROM users WHERE username = ?", (target_user,))
                         c.execute("DELETE FROM invoices WHERE owner_username = ?", (target_user,))
+                        c.execute("DELETE FROM employee_lines WHERE owner_username = ?", (target_user,))
                         conn.commit()
                         st.error(f"تم حذف حساب ({target_user}) وبياناته نهائياً!")
                         st.rerun()
