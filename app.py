@@ -9,9 +9,16 @@ from datetime import datetime, timedelta
 # إعداد الصفحة
 st.set_page_config(page_title="Telecom Billing Pro | نظام محاسبة المكالمات", page_icon="🔒", layout="wide")
 
-# --- 1. تنسيقات CSS الاحترافية وضبط الاتجاه العربي (RTL) ---
+# --- 1. تنسيقات CSS الاحترافية وضبط الاتجاه العربي (RTL) وإخفاء شريط GitHub ---
 st.markdown("""
 <style>
+    /* إخفاء شريط أدوات Streamlit وأيقونة GitHub عن العملاء */
+    [data-testid="stToolbar"] {
+        visibility: hidden;
+    }
+    footer {
+        visibility: hidden;
+    }
     .stApp, .main, [data-testid="stSidebar"] {
         direction: rtl;
         text-align: right;
@@ -39,6 +46,7 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
 
 # --- 2. إعداد قاعدة البيانات المؤمنة بنظام الاشتراكات والتواريخ ---
 conn = sqlite3.connect("telecom_billing_v3.db", check_same_thread=False)
