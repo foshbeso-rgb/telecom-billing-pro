@@ -196,7 +196,7 @@ with st.sidebar.expander("📖 دليل الاستخدام السريع"):
 
     **3. الحساب والفاتورة:**
     * ارفع الملفات دفعة واحدة، وسيتم استبعاد المكالمات الـ `0` ثانية وحساب كل موظف تلقائياً.
-    * احفظ أو اطبع الفاتورة (`Ctrl + P`) من تبويب الفاتورة الرسمية.
+    * اختر اسم الموظف أو الشركة بالكامل من تبويب **الفاتورة الرسمية** لطباعتها أو حفظها.
     """)
 
 with st.sidebar.expander("🔑 تغيير كلمة المرور الخاصة بك"):
@@ -379,7 +379,6 @@ total_sec_sum = int(report_df["المدة (ثانية)"].sum()) if not report_df
 tax_amount = round(subtotal_cost * (tax_rate / 100), 2)
 final_total = round(subtotal_cost + tax_amount, 2)
 
-# التبويبات الرئيسية منظمة ومختصرة بالأعلى
 tab_names = [
     "📊 استهلاك الموظفين والملخص", 
     "📋 السجل التفصيلي والبحث", 
@@ -412,8 +411,16 @@ with tabs[0]:
 
 with tabs[1]:
     if not report_df.empty:
-        search_query = st.text_input("🔍 ابحث باسم الموظف أو العميل أو الرقم:")
-        filtered_df = report_df
+        col_f1, col_f2 = st.columns(2)
+        with col_f1:
+            emp_list = ["الكل"] + list(report_df["الموظف"].unique())
+            selected_emp_filter = st.selectbox("اختر الموظف لعرض مكالماته:", emp_list)
+        with col_f2:
+            search_query = st.text_input("🔍 أو ابحث برقم الهاتف / اسم العميل (اضغط Enter):")
+
+        filtered_df = report_df.copy()
+        if selected_emp_filter != "الكل":
+            filtered_df = filtered_df[filtered_df["الموظف"] == selected_emp_filter]
         if search_query:
             filtered_df = filtered_df[
                 filtered_df["الموظف"].astype(str).str.contains(search_query, case=False) |
@@ -424,26 +431,47 @@ with tabs[1]:
 
 with tabs[2]:
     invoice_date = datetime.now().strftime("%Y-%m-%d")
+    
+    # اختيار إصدار الفاتورة للشركة بالكامل أو لموظف محدد
+    inv_scope_list = ["الشركة بالكامل (جميع الموظفين)"] + (list(report_df["الموظف"].unique()) if not report_df.empty else [])
+    selected_invoice_target = st.selectbox("اختر الجهة المراد إصدار الفاتورة لها:", inv_scope_list)
+
+    if selected_invoice_target == "الشركة بالكامل (جميع الموظفين)" or report_df.empty:
+        inv_df = report_df
+        inv_title = company_name
+        inv_emp_count = f"{report_df['الموظف'].nunique() if not report_df.empty else 0} موظف"
+    else:
+        inv_df = report_df[report_df["الموظف"] == selected_invoice_target]
+        inv_title = f"{company_name} — الموظف: {selected_invoice_target}"
+        inv_emp_count = f"موظف واحد ({selected_invoice_target})"
+
+    inv_sec = int(inv_df["المدة (ثانية)"].sum()) if not inv_df.empty else 0
+    inv_sub = round(inv_df["التكلفة الإضافية (ج.م)"].sum(), 2) if not inv_df.empty else 0.0
+    inv_tax = round(inv_sub * (tax_rate / 100), 2)
+    inv_final = round(inv_sub + inv_tax, 2)
+    inv_rem = round(inv_df["المتبقي بالباقة"].iloc[-1], 1) if not inv_df.empty else bundle_units
+
     st.markdown(f"""
     <div style="border: 2px solid #dee2e6; border-radius: 12px; padding: 25px; background-color: #ffffff; color: #212529;">
-        <h3 style="color: #0d6efd;">فاتورة استهلاك اتصالات — {company_name}</h3>
+        <h3 style="color: #0d6efd;">فاتورة استهلاك اتصالات — {inv_title}</h3>
         <p><strong>التاريخ:</strong> {invoice_date} | <strong>نظام الباقة:</strong> {billing_mode}</p>
         <hr>
-        <p>عدد الموظفين: <strong>{report_df['الموظف'].nunique() if not report_df.empty else 0} موظف</strong></p>
-        <p>إجمالي الثواني: <strong>{total_sec_sum} ثانية</strong></p>
-        <p>التكلفة الإضافية: <strong>{round(subtotal_cost, 2)} ج.م</strong></p>
-        <p>الضريبة ({tax_rate}%): <strong>{tax_amount} ج.م</strong></p>
-        <h4 style="color: #0d6efd;">الإجمالي المستحق: {final_total} ج.م</h4>
+        <p>نطاق الفاتورة: <strong>{inv_emp_count}</strong></p>
+        <p>إجمالي الثواني المحتسبة: <strong>{inv_sec:,} ثانية</strong> ({round(inv_sec/60, 1)} دقيقة)</p>
+        <p>المتبقي في الباقة: <strong>{inv_rem:,} وحدة</strong></p>
+        <p>التكلفة الإضافية خارج الباقة: <strong>{inv_sub} ج.م</strong></p>
+        <p>الضريبة ({tax_rate}%): <strong>{inv_tax} ج.م</strong></p>
+        <h4 style="color: #0d6efd;">الإجمالي المستحق: {inv_final} ج.م</h4>
     </div>
     """, unsafe_allow_html=True)
 
     st.write("")
-    if st.button("💾 اعتماد وحفظ الفاتورة في أرشيفك الخاص", type="primary"):
+    if st.button("💾 اعتماد وحفظ هذه الفاتورة في أرشيفك الخاص", type="primary"):
         now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         c.execute("INSERT INTO invoices (owner_username, company_name, date, total_seconds, extra_cost, tax_amount, final_total) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                  (st.session_state.username, company_name, now_str, total_sec_sum, round(subtotal_cost, 2), tax_amount, final_total))
+                  (st.session_state.username, inv_title, now_str, inv_sec, inv_sub, inv_tax, inv_final))
         conn.commit()
-        st.success("تم حفظ الفاتورة في أرشيفك الخاص بنجاح!")
+        st.success(f"تم حفظ فاتورة ({inv_title}) في أرشيفك الخاص بنجاح!")
 
 with tabs[3]:
     st.subheader(f"🗄️ الفواتير المحفوظة الخاصة بـ ({st.session_state.company_name})")
