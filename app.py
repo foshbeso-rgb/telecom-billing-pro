@@ -429,17 +429,25 @@ with tabs[0]:
 with tabs[1]:
     if not report_df.empty:
         col_f1, col_f2 = st.columns(2)
-        with col_f1: selected_emp_filter = st.selectbox("Filter by Employee:", ["All"] + list(report_df["Employee"].unique()))
-        with col_f2: search_query = st.text_input("🔍 Search Phone / Client:")
-        filtered_df = report_df if selected_emp_filter == "All" else report_df[report_df["Employee"] == selected_emp_filter]
+        with col_f1:
+            all_lbl = "الكل" if IS_AR else "All"
+            selected_emp_filter = st.selectbox("تصفية حسب الموظف:" if IS_AR else "Filter by Employee:", [all_lbl] + list(report_df["Employee"].unique()))
+        with col_f2:
+            search_query = st.text_input("🔍 ابحث برقم الهاتف أو اسم العميل:" if IS_AR else "🔍 Search Phone / Client:")
+        filtered_df = report_df if selected_emp_filter == all_lbl else report_df[report_df["Employee"] == selected_emp_filter]
         if search_query:
-            filtered_df = filtered_df[filtered_df["Employee"].astype(str).str.contains(search_query, case=False) | filtered_df["Client"].astype(str).str.contains(search_query, case=False) | filtered_df["Phone"].astype(str).str.contains(search_query)]
+            filtered_df = filtered_df[
+                filtered_df["Employee"].astype(str).str.contains(search_query, case=False) |
+                filtered_df["Client"].astype(str).str.contains(search_query, case=False) |
+                filtered_df["Phone"].astype(str).str.contains(search_query)
+            ]
         st.dataframe(filtered_df, use_container_width=True, hide_index=True)
 
 with tabs[2]:
-    inv_scope_list = ["Entire Company / الشركة بالكامل"] + (list(report_df["Employee"].unique()) if not report_df.empty else [])
-    selected_invoice_target = st.selectbox("Invoice Scope:", inv_scope_list)
-    is_entire = (selected_invoice_target == "Entire Company / الشركة بالكامل" or report_df.empty)
+    entire_lbl = "الشركة بالكامل (جميع الموظفين)" if IS_AR else "Entire Company (All Employees)"
+    inv_scope_list = [entire_lbl] + (list(report_df["Employee"].unique()) if not report_df.empty else [])
+    selected_invoice_target = st.selectbox("نطاق الفاتورة:" if IS_AR else "Invoice Scope:", inv_scope_list)
+    is_entire = (selected_invoice_target == entire_lbl or report_df.empty)
     inv_df = report_df if is_entire else report_df[report_df["Employee"] == selected_invoice_target]
     inv_title = company_name if is_entire else f"{company_name} — {selected_invoice_target}"
     inv_base = (base_bundle_price if is_entire else 0.0) if billing_mode == T["mode_pool"] else ((base_bundle_price * detected_emp_count) if is_entire else base_bundle_price)
@@ -449,33 +457,103 @@ with tabs[2]:
     inv_tax = round(inv_sub * (tax_rate / 100), 2)
     inv_final = round(inv_sub + inv_tax, 2)
     inv_rem = round(inv_df["Remaining Units"].iloc[-1], 1) if not inv_df.empty else bundle_units
-    st.markdown(f'<div style="border:2px solid #dee2e6; border-radius:12px; padding:25px; background:#fff !important; color:#1a1a1a !important;"><h3 style="color:#0d6efd !important;">Telecom Billing Invoice — {inv_title}</h3><p><strong>Date:</strong> {datetime.now().strftime("%Y-%m-%d")} | <strong>Mode:</strong> {billing_mode}</p><hr><p>Total Seconds: <strong>{inv_sec:,} sec</strong></p><p>Remaining Units: <strong>{inv_rem:,}</strong></p><p>Base Bundle Cost: <strong>{inv_base} EGP</strong></p><p>Extra Cost: <strong>{inv_extra} EGP</strong></p><p>VAT ({tax_rate}%): <strong>{inv_tax} EGP</strong></p><h4 style="color:#0d6efd !important;">Total Due: {inv_final} EGP</h4></div>', unsafe_allow_html=True)
+
+    if IS_AR:
+        st.markdown(f"""
+        <div style="border:2px solid #dee2e6; border-radius:12px; padding:25px; background:#fff !important; color:#1a1a1a !important;">
+            <h3 style="color:#0d6efd !important;">فاتورة استهلاك اتصالات — {inv_title}</h3>
+            <p><strong>التاريخ:</strong> {datetime.now().strftime("%Y-%m-%d")} | <strong>نظام الباقة:</strong> {billing_mode}</p>
+            <hr>
+            <p>إجمالي الثواني المحتسبة: <strong>{inv_sec:,} ثانية</strong></p>
+            <p>المتبقي في الباقة: <strong>{inv_rem:,} وحدة</strong></p>
+            <p>سعر الباقة الأساسي: <strong>{inv_base} ج.م</strong></p>
+            <p>التكلفة الإضافية خارج الباقة: <strong>{inv_extra} ج.م</strong></p>
+            <p>ضريبة القيمة المضافة ({tax_rate}%): <strong>{inv_tax} ج.م</strong></p>
+            <h4 style="color:#0d6efd !important;">الإجمالي المستحق: {inv_final} ج.م</h4>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        st.markdown(f"""
+        <div style="border:2px solid #dee2e6; border-radius:12px; padding:25px; background:#fff !important; color:#1a1a1a !important;">
+            <h3 style="color:#0d6efd !important;">Telecom Billing Invoice — {inv_title}</h3>
+            <p><strong>Date:</strong> {datetime.now().strftime("%Y-%m-%d")} | <strong>Mode:</strong> {billing_mode}</p>
+            <hr>
+            <p>Total Seconds: <strong>{inv_sec:,} sec</strong></p>
+            <p>Remaining Units: <strong>{inv_rem:,}</strong></p>
+            <p>Base Bundle Cost: <strong>{inv_base} EGP</strong></p>
+            <p>Extra Cost: <strong>{inv_extra} EGP</strong></p>
+            <p>VAT ({tax_rate}%): <strong>{inv_tax} EGP</strong></p>
+            <h4 style="color:#0d6efd !important;">Total Due: {inv_final} EGP</h4>
+        </div>
+        """, unsafe_allow_html=True)
+
     st.write("")
     if st.button(T["save_inv"], type="primary"):
-        c.execute("INSERT INTO invoices (owner_username, company_name, date, total_seconds, extra_cost, tax_amount, final_total) VALUES (?, ?, ?, ?, ?, ?, ?)", (st.session_state.username, inv_title, datetime.now().strftime("%Y-%m-%d %H:%M:%S"), inv_sec, inv_sub, inv_tax, inv_final))
+        c.execute("INSERT INTO invoices (owner_username, company_name, date, total_seconds, extra_cost, tax_amount, final_total) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                  (st.session_state.username, inv_title, datetime.now().strftime("%Y-%m-%d %H:%M:%S"), inv_sec, inv_sub, inv_tax, inv_final))
         conn.commit()
-        st.success("Saved!")
+        st.success("تم حفظ الفاتورة بنجاح!" if IS_AR else "Saved!")
 
 with tabs[3]:
     st.subheader(T["t_lines"])
     with st.form("add_line_form"):
         l1, l2, l3 = st.columns([2, 2, 1])
-        new_line_num = l1.text_input("Line Number:")
-        new_line_emp = l2.text_input("Employee Name:")
-        if l3.form_submit_button("Add ➕", use_container_width=True) and new_line_num and new_line_emp:
+        new_line_num = l1.text_input("رقم الخط (مثال: 01012345678):" if IS_AR else "Line Number:")
+        new_line_emp = l2.text_input("اسم الموظف المستلم للخط:" if IS_AR else "Employee Name:")
+        st.write("")
+        if l3.form_submit_button("إضافة ➕" if IS_AR else "Add ➕", use_container_width=True) and new_line_num and new_line_emp:
             f_num = format_phone(new_line_num)
-            c.execute("INSERT INTO employee_lines (owner_username, line_number, employee_name, network) VALUES (?, ?, ?, ?)", (st.session_state.username, f_num, new_line_emp.strip(), get_network(f_num)))
+            c.execute("INSERT INTO employee_lines (owner_username, line_number, employee_name, network) VALUES (?, ?, ?, ?)",
+                      (st.session_state.username, f_num, new_line_emp.strip(), get_network(f_num)))
             conn.commit()
             st.rerun()
-    st.dataframe(pd.read_sql_query("SELECT id AS 'ID', line_number AS 'Line', employee_name AS 'Employee', network AS 'Network' FROM employee_lines WHERE owner_username = ?", conn, params=(st.session_state.username,)), use_container_width=True, hide_index=True)
+
+    if IS_AR:
+        q_lines = "SELECT id AS 'م', line_number AS 'رقم الخط', employee_name AS 'اسم الموظف', network AS 'الشبكة' FROM employee_lines WHERE owner_username = ?"
+    else:
+        q_lines = "SELECT id AS 'ID', line_number AS 'Line', employee_name AS 'Employee', network AS 'Network' FROM employee_lines WHERE owner_username = ?"
+    st.dataframe(pd.read_sql_query(q_lines, conn, params=(st.session_state.username,)), use_container_width=True, hide_index=True)
 
 with tabs[4]:
     st.subheader(T["t_archive"])
-    st.dataframe(pd.read_sql_query("SELECT id AS 'ID', company_name AS 'Scope', date AS 'Date', total_seconds AS 'Seconds', final_total AS 'Total (EGP)' FROM invoices WHERE owner_username = ? ORDER BY id DESC", conn, params=(st.session_state.username,)), use_container_width=True, hide_index=True)
+    if IS_AR:
+        q_arch = "SELECT id AS 'رقم الفاتورة', company_name AS 'الشركة / الموظف', date AS 'التاريخ', total_seconds AS 'الثواني', final_total AS 'الإجمالي (ج.م)' FROM invoices WHERE owner_username = ? ORDER BY id DESC"
+    else:
+        q_arch = "SELECT id AS 'ID', company_name AS 'Scope', date AS 'Date', total_seconds AS 'Seconds', final_total AS 'Total (EGP)' FROM invoices WHERE owner_username = ? ORDER BY id DESC"
+    st.dataframe(pd.read_sql_query(q_arch, conn, params=(st.session_state.username,)), use_container_width=True, hide_index=True)
 
 with tabs[5]:
     st.subheader(T["t_guide"])
-    st.markdown('<div class="guide-box"><h4>1. Line Directory / دليل الخطوط</h4><p>Map your company SIM numbers to employees so networks are detected automatically.</p></div><div class="guide-box"><h4>2. Upload CSV / رفع الملفات</h4><p>Export CDR logs from your PBX or Android app as CSV and upload all files together.</p></div>', unsafe_allow_html=True)
+    if IS_AR:
+        st.markdown("""
+        <div class="guide-box">
+            <h4>1️⃣ المرحلة الأولى: تهيئة دليل خطوط الموظفين</h4>
+            <p>إذا كانت خطوط شركتك مسجلة بأرقام فقط ومن شبكات مختلفة، افتح تبويب <b>📱 دليل الخطوط</b> وأضف رقم كل خط واسم الموظف المستلم له مرة واحدة؛ سيتعرف النظام على شبكة كل خط تلقائياً.</p>
+        </div>
+        <div class="guide-box">
+            <h4>2️⃣ المرحلة الثانية: استخراج ورفع ملفات المكالمات (CSV)</h4>
+            <p>صدّر سجل المكالمات من السنترال أو من تطبيق الهاتف بصيغة <b>CSV</b>، وسمِّ كل ملف باسم الموظف، ثم ارفع جميع الملفات دفعة واحدة من زر الرفع بالأعلى.</p>
+        </div>
+        <div class="guide-box">
+            <h4>3️⃣ المرحلة الثالثة: ضبط الباقة وإصدار الفواتير</h4>
+            <p>حدد رصيد الوحدات وسعر الباقة الأساسي وسعر الدقيقة الإضافية من القائمة الجانبية، ثم اطبع الفاتورة الرسمية للشركة بالكامل أو لأي موظف محدد.</p>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        st.markdown("""
+        <div class="guide-box">
+            <h4>1. Line Directory</h4>
+            <p>Map your company SIM numbers to employees so networks are detected automatically.</p>
+        </div>
+        <div class="guide-box">
+            <h4>2. Upload CSV Logs</h4>
+            <p>Export CDR logs from your PBX or Android app as CSV and upload all files together.</p>
+        </div>
+        <div class="guide-box">
+            <h4>3. Billing & Invoices</h4>
+            <p>Set bundle units, base price, and rates from the sidebar, then generate printable VAT invoices.</p>
+        </div>
+        """, unsafe_allow_html=True)
 
 if st.session_state.username == "admin":
     with tabs[6]:
