@@ -420,11 +420,31 @@ with tabs[0]:
     c1, c2, c3, c4 = st.columns(4)
     c1.metric(T["m_sec"], f"{total_sec_sum:,}")
     c2.metric(T["m_rem"], f"{remaining_units_final:,}")
-    c3.metric(T["m_extra"], f"{round(subtotal_cost, 2)} EGP")
-    c4.metric(T["m_total"], f"{final_total} EGP")
+    c3.metric(T["m_extra"], f"{round(subtotal_cost, 2)} {'ج.م' if IS_AR else 'EGP'}")
+    c4.metric(T["m_total"], f"{final_total} {'ج.م' if IS_AR else 'EGP'}")
     if not report_df.empty:
         st.subheader(T["emp_perf"])
-        st.dataframe(report_df.groupby(["Employee", "Line Network"]).agg(Calls=("Phone", "count"), Total_Sec=("Duration (sec)", "sum"), Total_Min=("Duration (sec)", lambda x: round(x.sum()/60, 1)), Units_Used=("Units Consumed", "sum"), Remaining=("Remaining Units", "last"), Extra_Cost=("Extra Cost (EGP)", "sum")).reset_index().sort_values(by="Units_Used", ascending=False), use_container_width=True, hide_index=True)
+        emp_sum = report_df.groupby(["Employee", "Line Network"]).agg(
+            Calls=("Phone", "count"),
+            Total_Sec=("Duration (sec)", "sum"),
+            Total_Min=("Duration (sec)", lambda x: round(x.sum()/60, 1)),
+            Units_Used=("Units Consumed", "sum"),
+            Remaining=("Remaining Units", "last"),
+            Extra_Cost=("Extra Cost (EGP)", "sum")
+        ).reset_index().sort_values(by="Units_Used", ascending=False)
+        
+        if IS_AR:
+            emp_sum = emp_sum.rename(columns={
+                "Employee": "الموظف",
+                "Line Network": "شبكة الخط",
+                "Calls": "عدد المكالمات",
+                "Total_Sec": "إجمالي الثواني",
+                "Total_Min": "إجمالي الدقائق",
+                "Units_Used": "الوحدات المستهلكة",
+                "Remaining": "المتبقي بالباقة",
+                "Extra_Cost": "التكلفة الإضافية (ج.م)"
+            })
+        st.dataframe(emp_sum, use_container_width=True, hide_index=True)
 
 with tabs[1]:
     if not report_df.empty:
@@ -434,13 +454,26 @@ with tabs[1]:
             selected_emp_filter = st.selectbox("تصفية حسب الموظف:" if IS_AR else "Filter by Employee:", [all_lbl] + list(report_df["Employee"].unique()))
         with col_f2:
             search_query = st.text_input("🔍 ابحث برقم الهاتف أو اسم العميل:" if IS_AR else "🔍 Search Phone / Client:")
-        filtered_df = report_df if selected_emp_filter == all_lbl else report_df[report_df["Employee"] == selected_emp_filter]
+        filtered_df = report_df.copy() if selected_emp_filter == all_lbl else report_df[report_df["Employee"] == selected_emp_filter].copy()
         if search_query:
             filtered_df = filtered_df[
                 filtered_df["Employee"].astype(str).str.contains(search_query, case=False) |
                 filtered_df["Client"].astype(str).str.contains(search_query, case=False) |
                 filtered_df["Phone"].astype(str).str.contains(search_query)
             ]
+        if IS_AR:
+            filtered_df = filtered_df.rename(columns={
+                "Employee": "الموظف",
+                "Line Network": "شبكة خط الموظف",
+                "Client": "العميل المطلوب",
+                "Phone": "رقم الهاتف",
+                "Target Network": "شبكة العميل",
+                "Duration (sec)": "المدة (ثانية)",
+                "Units Consumed": "الوحدات المستهلكة",
+                "Extra Sec": "ثواني خارج الباقة",
+                "Extra Cost (EGP)": "التكلفة الإضافية (ج.م)",
+                "Remaining Units": "المتبقي بالباقة"
+            })
         st.dataframe(filtered_df, use_container_width=True, hide_index=True)
 
 with tabs[2]:
