@@ -11,17 +11,23 @@ st.set_page_config(page_title="Telecom Billing Pro | Enterprise Call Analytics",
 if "lang" not in st.session_state:
     st.session_state.lang = "AR"
 
+def change_language():
+    st.session_state.lang = "AR" if "العربية" in st.session_state.lang_selector else "EN"
+
 lang_col1, lang_col2 = st.columns([5.5, 1.3])
 with lang_col1:
     st.markdown("<h3 style='color:#0d6efd; margin:0; padding-top:4px;'>🌐 Telecom Billing Pro</h3>", unsafe_allow_html=True)
 with lang_col2:
-    selected_lang = st.selectbox(
+    st.selectbox(
         "🌐 Language / اللغة",
         ["العربية 🇪🇬", "English 🇺🇸"],
         index=0 if st.session_state.lang == "AR" else 1,
+        key="lang_selector",
+        on_change=change_language,
         label_visibility="collapsed"
     )
-    st.session_state.lang = "AR" if "العربية" in selected_lang else "EN"
+
+IS_AR = (st.session_state.lang == "AR")
 
 IS_AR = st.session_state.lang == "AR"
 
