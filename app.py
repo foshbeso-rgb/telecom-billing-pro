@@ -398,8 +398,12 @@ with st.expander(T["upload_exp"], expanded=True):
     with col_up: uploaded_files = st.file_uploader(T["upload_lbl"], type=["csv"], accept_multiple_files=True)
     with col_gen: st.download_button(T["dl_sample"], data=generate_sample_csv(50).to_csv(index=False).encode("utf-8-sig"), file_name="sample_calls.csv", mime="text/csv")
 
-calls_df = pd.concat([standardize_columns(pd.read_csv(f), os.path.splitext(f.name)[0]) for f in uploaded_files], ignore_index=True) if uploaded_files else generate_sample_csv(25)
-report_df, subtotal_cost, remaining_units_final = process_outgoing_billing(calls_df, billing_mode, get_company_line_directory(st.session_state.username))
+if uploaded_files:
+    calls_df = pd.concat([standardize_columns(pd.read_csv(f), os.path.splitext(f.name)[0]) for f in uploaded_files], ignore_index=True)
+else:
+    if "demo_calls_df" not in st.session_state:
+        st.session_state.demo_calls_df = generate_sample_csv(25)
+    calls_df = st.session_state.demo_calls_df
 
 detected_emp_count = report_df["Employee"].nunique() if not report_df.empty else 0
 if st.session_state.username != "admin" and detected_emp_count > st.session_state.max_employees:
