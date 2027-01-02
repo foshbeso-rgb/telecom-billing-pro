@@ -30,10 +30,7 @@ with lang_col2:
         label_visibility="collapsed"
     )
 
-
 IS_AR = (st.session_state.lang == "AR")
-
-IS_AR = st.session_state.lang == "AR"
 
 T = {
     "dir": "rtl" if IS_AR else "ltr",
@@ -70,6 +67,7 @@ T = {
     "home_net": "الشبكة الافتراضية (للخطوط غير المسجلة):" if IS_AR else "Default Home Network:",
     "bundle_pool": "رصيد الباقة الإجمالي للشركة (وحدات):" if IS_AR else "Total Company Bundle (Units):",
     "bundle_ind": "رصيد باقة الموظف الواحد (وحدات):" if IS_AR else "Bundle per Employee (Units):",
+    "base_price": "سعر الباقة الأساسي (ج.م):" if IS_AR else "Base Bundle Price (EGP):",
     "multiplier": "معامل الشبكات الأخرى (وحدة/دقيقة):" if IS_AR else "Cross-Network Multiplier (Units/Min):",
     "extra_rate": "سعر الدقيقة خارج الباقة (ج.م):" if IS_AR else "Out-of-Bundle Rate (EGP/Min):",
     "tax": "ضريبة القيمة المضافة (%):" if IS_AR else "VAT Tax Rate (%):",
@@ -197,6 +195,7 @@ with st.popover("🤖"):
 if not st.session_state.logged_in:
     if "show_pricing_page" not in st.session_state:
         st.session_state.show_pricing_page = False
+
     nav1, nav2, nav3 = st.columns([1.5, 1.5, 1.2])
     with nav1:
         if st.button(T["nav_login"], use_container_width=True, type="secondary" if st.session_state.show_pricing_page else "primary"):
@@ -208,7 +207,6 @@ if not st.session_state.logged_in:
             st.rerun()
     with nav3:
         st.link_button(T["nav_wa"], "https://wa.me", use_container_width=True)
-
 
     st.divider()
 
@@ -311,6 +309,7 @@ company_name = st.sidebar.text_input(T["inv_comp"], value=st.session_state.compa
 billing_mode = st.sidebar.radio(T["billing_mode"], [T["mode_pool"], T["mode_ind"]])
 default_home_network = st.sidebar.selectbox(T["home_net"], ["Vodafone", "Orange", "Etisalat", "WE"])
 bundle_units = st.sidebar.number_input(T["bundle_pool"] if billing_mode == T["mode_pool"] else T["bundle_ind"], min_value=0, value=1000, step=100)
+base_bundle_price = st.sidebar.number_input(T["base_price"], min_value=0.0, value=0.0, step=10.0)
 other_net_multiplier = st.sidebar.number_input(T["multiplier"], min_value=1, value=5)
 extra_rate_per_min = st.sidebar.number_input(T["extra_rate"], min_value=0.0, value=0.20, step=0.01)
 tax_rate = st.sidebar.slider(T["tax"], min_value=0, max_value=30, value=14)
@@ -409,8 +408,9 @@ if st.session_state.username != "admin" and detected_emp_count > st.session_stat
     st.stop()
 
 total_sec_sum = int(report_df["Duration (sec)"].sum()) if not report_df.empty else 0
-tax_amount = round(subtotal_cost * (tax_rate / 100), 2)
-final_total = round(subtotal_cost + tax_amount, 2)
+total_base_all = base_bundle_price if billing_mode == T["mode_pool"] else (base_bundle_price * detected_emp_count)
+tax_amount = round((total_base_all + subtotal_cost) * (tax_rate / 100), 2)
+final_total = round(total_base_all + subtotal_cost + tax_amount, 2)
 
 tab_names = [T["t_summary"], T["t_details"], T["t_invoice"], T["t_lines"], T["t_archive"], T["t_guide"]]
 if st.session_state.username == "admin": tab_names.append(T["t_admin"])
@@ -439,14 +439,18 @@ with tabs[1]:
 with tabs[2]:
     inv_scope_list = ["Entire Company / الشركة بالكامل"] + (list(report_df["Employee"].unique()) if not report_df.empty else [])
     selected_invoice_target = st.selectbox("Invoice Scope:", inv_scope_list)
-    inv_df = report_df if (selected_invoice_target == "Entire Company / الشركة بالكامل" or report_df.empty) else report_df[report_df["Employee"] == selected_invoice_target]
-    inv_title = company_name if (selected_invoice_target == "Entire Company / الشركة بالكامل" or report_df.empty) else f"{company_name} — {selected_invoice_target}"
+    is_entire = (selected_invoice_target == "Entire Company / الشركة بالكامل" or report_df.empty)
+    inv_df = report_df if is_entire else report_df[report_df["Employee"] == selected_invoice_target]
+    inv_title = company_name if is_entire else f"{company_name} — {selected_invoice_target}"
+    inv_base = (base_bundle_price if is_entire else 0.0) if billing_mode == T["mode_pool"] else ((base_bundle_price * detected_emp_count) if is_entire else base_bundle_price)
     inv_sec = int(inv_df["Duration (sec)"].sum()) if not inv_df.empty else 0
-    inv_sub = round(inv_df["Extra Cost (EGP)"].sum(), 2) if not inv_df.empty else 0.0
+    inv_extra = round(inv_df["Extra Cost (EGP)"].sum(), 2) if not inv_df.empty else 0.0
+    inv_sub = round(inv_base + inv_extra, 2)
     inv_tax = round(inv_sub * (tax_rate / 100), 2)
     inv_final = round(inv_sub + inv_tax, 2)
     inv_rem = round(inv_df["Remaining Units"].iloc[-1], 1) if not inv_df.empty else bundle_units
-    st.markdown(f'<div style="border:2px solid #dee2e6; border-radius:12px; padding:25px; background:#fff !important; color:#1a1a1a !important;"><h3 style="color:#0d6efd !important;">Telecom Billing Invoice — {inv_title}</h3><p><strong>Date:</strong> {datetime.now().strftime("%Y-%m-%d")} | <strong>Mode:</strong> {billing_mode}</p><hr><p>Total Seconds: <strong>{inv_sec:,} sec</strong></p><p>Remaining Units: <strong>{inv_rem:,}</strong></p><p>Extra Cost: <strong>{inv_sub} EGP</strong></p><p>VAT ({tax_rate}%): <strong>{inv_tax} EGP</strong></p><h4 style="color:#0d6efd !important;">Total Due: {inv_final} EGP</h4></div>', unsafe_allow_html=True)
+    st.markdown(f'<div style="border:2px solid #dee2e6; border-radius:12px; padding:25px; background:#fff !important; color:#1a1a1a !important;"><h3 style="color:#0d6efd !important;">Telecom Billing Invoice — {inv_title}</h3><p><strong>Date:</strong> {datetime.now().strftime("%Y-%m-%d")} | <strong>Mode:</strong> {billing_mode}</p><hr><p>Total Seconds: <strong>{inv_sec:,} sec</strong></p><p>Remaining Units: <strong>{inv_rem:,}</strong></p><p>Base Bundle Cost: <strong>{inv_base} EGP</strong></p><p>Extra Cost: <strong>{inv_extra} EGP</strong></p><p>VAT ({tax_rate}%): <strong>{inv_tax} EGP</strong></p><h4 style="color:#0d6efd !important;">Total Due: {inv_final} EGP</h4></div>', unsafe_allow_html=True)
+    st.write("")
     if st.button(T["save_inv"], type="primary"):
         c.execute("INSERT INTO invoices (owner_username, company_name, date, total_seconds, extra_cost, tax_amount, final_total) VALUES (?, ?, ?, ?, ?, ?, ?)", (st.session_state.username, inv_title, datetime.now().strftime("%Y-%m-%d %H:%M:%S"), inv_sec, inv_sub, inv_tax, inv_final))
         conn.commit()
