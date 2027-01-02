@@ -40,7 +40,7 @@ st.markdown("""
     .pricing-card {
         border: 1px solid #dee2e6;
         border-radius: 12px;
-        padding: 20px;
+        padding: 18px;
         background-color: #ffffff;
         box-shadow: 0 4px 10px rgba(0,0,0,0.05);
         height: 100%;
@@ -48,19 +48,26 @@ st.markdown("""
     .pricing-card-pro {
         border: 2px solid #0d6efd;
         border-radius: 12px;
-        padding: 20px;
+        padding: 18px;
         background-color: #f8fbff;
         box-shadow: 0 6px 15px rgba(13,110,253,0.12);
         height: 100%;
     }
+    .custom-footer {
+        text-align: center;
+        margin-top: 40px;
+        padding: 15px;
+        border-top: 1px solid #e9ecef;
+        color: #6c757d;
+        font-size: 0.9em;
+    }
 </style>
 """, unsafe_allow_html=True)
 
-# --- 2. إعداد قاعدة البيانات المؤمنة (الإصدار الرابع المتكامل) ---
+# --- 2. إعداد قاعدة البيانات المؤمنة ---
 conn = sqlite3.connect("telecom_billing_v4.db", check_same_thread=False)
 c = conn.cursor()
 
-# جدول المستخدمين والشركات مع الحد الأقصى للموظفين (max_employees)
 c.execute('''
     CREATE TABLE IF NOT EXISTS users (
         username TEXT PRIMARY KEY,
@@ -76,7 +83,6 @@ c.execute('''
     )
 ''')
 
-# جدول دليل ربط أرقام خطوط الشركة بأسماء الموظفين وشبكاتهم
 c.execute('''
     CREATE TABLE IF NOT EXISTS employee_lines (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -87,7 +93,6 @@ c.execute('''
     )
 ''')
 
-# جدول الفواتير المعزولة
 c.execute('''
     CREATE TABLE IF NOT EXISTS invoices (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -108,10 +113,9 @@ def hash_password(password):
 c.execute("""INSERT OR IGNORE INTO users 
              (username, password_hash, company_name, phone, plan_name, plan_days, max_employees, start_date, end_date, is_active) 
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-          ("admin", hash_password("Fouad@2027"), "الإدارة العامة (المطور)", "01000000000", "اشتراك دائم", 3650, 9999, "2027-01-01", "2037-01-01", 1))
+          ("admin", hash_password("Fouad@2027"), "الإدارة العامة (المطور)", "01010169726", "اشتراك دائم", 3650, 9999, "2027-01-01", "2037-01-01", 1))
 conn.commit()
 
-# تعريف الباقات ومميزاتها وحدودها
 PLANS_INFO = {
     "تجربة مجانية (7 أيام - حتى 5 موظفين)": {"days": 7, "max_emp": 5},
     "باقة الشركات الصغيرة - حتى 5 موظفين (1,200 ج.م / شهرياً)": {"days": 30, "max_emp": 5},
@@ -119,6 +123,14 @@ PLANS_INFO = {
     "باقة الشركات الكبرى - مفتوح (5,000 ج.م / شهرياً)": {"days": 30, "max_emp": 9999},
     "الباقة السنوية المتكاملة - مفتوح (24,000 ج.م / سنوياً)": {"days": 365, "max_emp": 9999}
 }
+
+def render_footer():
+    st.markdown("""
+    <div class="custom-footer">
+        <p style="margin: 0;">© 2027 <b>Telecom Billing Pro</b> — جميع الحقوق محفوظة.</p>
+        <p style="margin: 4px 0 0 0;">تطوير وبرمجة: <b>م. فؤاد عباس (Fouad Abbas)</b> | لتطوير البرمجيات وحلول الأعمال</p>
+    </div>
+    """, unsafe_allow_html=True)
 
 # --- 3. إدارة الجلسة ---
 if "logged_in" not in st.session_state:
@@ -129,12 +141,12 @@ if "logged_in" not in st.session_state:
     st.session_state.plan_name = ""
     st.session_state.max_employees = 5
 
-# --- 4. بوابة الدخول وعرض باقات الاشتراك الاحترافية ---
+# --- 4. بوابة الدخول وعرض الباقات الخمس ---
 if not st.session_state.logged_in:
     st.markdown("<h2 style='text-align: center; color: #0d6efd;'>🔒 منصة Telecom Billing Pro لمحاسبة مكالمات الشركات</h2>", unsafe_allow_html=True)
     st.markdown("<p style='text-align: center; color: #6c757d;'>راقب استهلاك خطوط موظفيك بالثانية، امنع هدر الباقات، وأصدر فواتيرك بضغطة زر.</p>", unsafe_allow_html=True)
     
-    col1, col2, col3 = st.columns([1, 1.8, 1])
+    col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
         auth_tab1, auth_tab2, auth_tab3 = st.tabs(["🔑 تسجيل الدخول", "🏢 تسجيل شركة جديدة", "💎 الباقات والمميزات"])
         
@@ -201,6 +213,25 @@ if not st.session_state.logged_in:
 
         with auth_tab3:
             st.markdown("### اختر الباقة المناسبة لحجم فريقك")
+            top1, top2 = st.columns(2)
+            with top1:
+                st.markdown("""
+                <div class="pricing-card" style="border-right: 5px solid #198754;">
+                    <h4 style="color:#198754;">🎁 التجربة المجانية (7 أيام)</h4>
+                    <h3>0 ج.م <small>/ لمدة أسبوع</small></h3>
+                    <p>✅ تجربة كاملة للنظام حتى <b>5 موظفين</b> قبل الاشتراك الفعلي.</p>
+                </div>
+                """, unsafe_allow_html=True)
+            with top2:
+                st.markdown("""
+                <div class="pricing-card" style="border-right: 5px solid #ffc107; background-color: #fffdf5;">
+                    <h4 style="color:#b58100;">👑 الباقة السنوية المتكاملة (وفر 60%)</h4>
+                    <h3>24,000 ج.م <small>/ سنوياً (بدلاً من 60,000)</small></h3>
+                    <p>✅ <b>عدد مفتوح</b> من الموظفين + جميع المزايا + دعم فني VIP طوال العام.</p>
+                </div>
+                """, unsafe_allow_html=True)
+
+            st.write("")
             p1, p2, p3 = st.columns(3)
             with p1:
                 st.markdown("""
@@ -211,7 +242,7 @@ if not st.session_state.logged_in:
                     <p>✅ حتى <b>5 موظفين / خطوط</b></p>
                     <p>✅ حساب المكالمات بالثانية</p>
                     <p>✅ دعم جميع الشبكات المصرية</p>
-                    <p>✅ دليل ربط أرقام الخطوط بالموظفين</p>
+                    <p>✅ دليل ربط الخطوط بالموظفين</p>
                     <p>✅ إصدار فواتير ضريبية PDF</p>
                 </div>
                 """, unsafe_allow_html=True)
@@ -242,6 +273,22 @@ if not st.session_state.logged_in:
                     <p>✅ أولوية قصوى في الدعم الفني</p>
                 </div>
                 """, unsafe_allow_html=True)
+
+        # قسم التواصل المباشر في بوابة الدخول
+        st.markdown("""
+        <div style="text-align: center; margin-top: 30px; padding: 20px; border: 1px solid #dee2e6; background-color: #f8f9fa; border-radius: 12px;">
+            <h4 style="color: #212529; margin-bottom: 8px;">📞 هل لديك استفسار أو ترغب في تفعيل اشتراك شركتك؟</h4>
+            <p style="color: #6c757d; margin-bottom: 15px;">تواصل معنا مباشرة وسيتم الرد عليك وتفعيل حسابك فوراً</p>
+            <a href="https://wa.me" target="_blank" style="background-color: #25D366; color: white; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 5px; display: inline-block;">
+                💬 واتساب: 01010169726
+            </a>
+            <a href="mailto:foshbeso@gmail.com" style="background-color: #0d6efd; color: white; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 5px; display: inline-block;">
+                ✉️ foshbeso@gmail.com
+            </a>
+        </div>
+        """, unsafe_allow_html=True)
+
+    render_footer()
     st.stop()
 
 # =====================================================================
@@ -258,7 +305,7 @@ if st.session_state.username != "admin" and st.session_state.end_date:
 
 with st.sidebar.expander("📖 دليل الاستخدام السريع"):
     st.markdown("""
-    **1. ربط أرقام خطوط الشركة (ميزة ذكية):**
+    **1. ربط أرقام خطوط الشركة:**
     * افتح تبويب **دليل خطوط الموظفين** وسجّل رقم كل خط بيزنس مع اسم الموظف، وسيتعرف النظام على شبكة خطه تلقائياً.
 
     **2. تجهيز ورفع الملفات (CSV):**
@@ -298,6 +345,17 @@ extra_rate_per_min = st.sidebar.number_input("سعر الدقيقة خارج ا�
 tax_rate = st.sidebar.slider("ضريبة القيمة المضافة (%):", min_value=0, max_value=30, value=14)
 ignore_zero_calls = st.sidebar.checkbox("استبعاد المكالمات غير المجابة (0 ثانية)", value=True)
 
+# صندوق الدعم الفني في القائمة الجانبية
+st.sidebar.divider()
+st.sidebar.markdown("""
+<div style="text-align: center; padding: 10px; background-color: #f1f3f5; border-radius: 8px;">
+    <p style="margin-bottom: 8px; font-weight: bold; font-size: 0.9em;">🛠️ الدعم الفني وتجديد الاشتراك</p>
+    <a href="https://wa.me" target="_blank" style="background-color: #25D366; color: white; padding: 7px 14px; text-decoration: none; border-radius: 6px; font-size: 0.85em; font-weight: bold; display: inline-block;">
+        💬 واتساب: 01010169726
+    </a>
+</div>
+""", unsafe_allow_html=True)
+
 bundle_unit_seconds = bundle_units * 60
 extra_rate_per_sec = extra_rate_per_min / 60
 
@@ -315,7 +373,6 @@ def get_network(phone_number):
     elif num.startswith("015"): return "WE"
     return "أرضي / أخرى"
 
-# جلب دليل خطوط الشركة لربط الأرقام بأسماء الموظفين وشبكاتهم تلقائياً
 def get_company_line_directory(owner_user):
     c.execute("SELECT line_number, employee_name, network FROM employee_lines WHERE owner_username = ?", (owner_user,))
     rows = c.fetchall()
@@ -373,14 +430,12 @@ def process_outgoing_billing(df, mode, line_dir):
         raw_emp = str(row.get("الموظف", "موظف")).strip()
         if pd.isna(raw_emp) or raw_emp == "": raw_emp = "موظف"
 
-        # التحقق مما إذا كان الحقل يحتوي على رقم خط مسجل في دليل الشركة
         formatted_emp_num = format_phone(raw_emp)
         if formatted_emp_num in line_dir:
             emp = line_dir[formatted_emp_num]["name"]
             emp_home_net = line_dir[formatted_emp_num]["network"]
         else:
             emp = raw_emp
-            # إذا كان اسم الموظف نفسه رقماً (ولم يُسجل في الدليل)، نكتشف شبكته تلقائياً
             detected_emp_net = get_network(formatted_emp_num)
             emp_home_net = detected_emp_net if detected_emp_net != "أرضي / أخرى" else default_home_network
 
@@ -390,7 +445,6 @@ def process_outgoing_billing(df, mode, line_dir):
         number = format_phone(row["الرقم"])
         target_network = get_network(number)
 
-        # المقارنة بين شبكة خط الموظف وشبكة الرقم المطلوب
         multiplier = 1 if target_network == emp_home_net else other_net_multiplier
         required_unit_sec = duration_sec * multiplier
 
@@ -465,10 +519,10 @@ else:
 line_directory = get_company_line_directory(st.session_state.username)
 report_df, subtotal_cost, remaining_units_final = process_outgoing_billing(calls_df, billing_mode, line_directory)
 
-# --- التحقق من الحد الأقصى للموظفين المسموح به في باقة العميل (Quota Enforcement) ---
 detected_emp_count = report_df["الموظف"].nunique() if not report_df.empty else 0
 if st.session_state.username != "admin" and detected_emp_count > st.session_state.max_employees:
     st.error(f"⛔ **تجاوز الحد المسموح في باقتك!**\n\nالملفات المرفوعة تحتوي على **{detected_emp_count} موظفين**، بينما باقتك الحالية ({st.session_state.plan_name}) تسمح بـ **{st.session_state.max_employees} موظفين** كحد أقصى.\n\nيرجى تقليل عدد الملفات/الموظفين أو التواصل مع الإدارة لترقية باقتك.")
+    render_footer()
     st.stop()
 
 total_sec_sum = int(report_df["المدة (ثانية)"].sum()) if not report_df.empty else 0
@@ -568,7 +622,6 @@ with tabs[2]:
         conn.commit()
         st.success(f"تم حفظ فاتورة ({inv_title}) في أرشيفك الخاص بنجاح!")
 
-# --- 6. تبويب دليل خطوط الشركة (لربط الأرقام بالموظفين والشبكات تلقائياً) ---
 with tabs[3]:
     st.subheader("📱 دليل ربط أرقام خطوط الشركة بأسماء الموظفين")
     st.info("إذا كانت خطوط شركتك مسجلة بأرقام فقط (ومن شبكات مختلفة)، أضف كل رقم واسم الموظف المستلم له هنا ليتعرف عليه النظام وشبكته تلقائياً عند رفع أي ملف.")
@@ -609,7 +662,6 @@ with tabs[4]:
     else:
         st.dataframe(saved_invoices, use_container_width=True, hide_index=True)
 
-# --- 7. لوحة تحكم الأدمن (تفعيل + تعديل عدد الموظفين + حذف + استعادة باسورد) ---
 if st.session_state.username == "admin":
     with tabs[5]:
         st.subheader("👑 إدارة طلبات واشتراكات الشركات")
@@ -677,3 +729,5 @@ if st.session_state.username == "admin":
                         st.success(f"تم تغيير كلمة مرور حساب ({target_user}) بنجاح!")
                     else:
                         st.warning("اكتب كلمة المرور الجديدة أولاً.")
+
+render_footer()
