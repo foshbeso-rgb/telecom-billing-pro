@@ -72,8 +72,6 @@ T = {
     "emp_perf": "👥 تقرير أداء واستهلاك كل موظف" if IS_AR else "👥 Employee Consumption Performance",
     "save_inv": "💾 اعتماد وحفظ هذه الفاتورة في أرشيفك الخاص" if IS_AR else "💾 Save Invoice to Archive",
     "support_title": "🛠️ الدعم الفني وتجديد الاشتراك" if IS_AR else "🛠️ Support & Renewal",
-    "contact_header": "📞 هل لديك استفسار أو ترغب في تفعيل اشتراك شركتك؟" if IS_AR else "📞 Need help or want to activate your company account?",
-    "contact_sub": "تواصل معنا مباشرة وسيتم الرد عليك وتفعيل حسابك فوراً" if IS_AR else "Contact us directly for instant activation and support",
     "footer_rights": "© 2027 <b>Telecom Billing Pro</b> — جميع الحقوق محفوظة." if IS_AR else "© 2027 <b>Telecom Billing Pro</b> — All Rights Reserved.",
     "footer_dev": "تطوير وبرمجة: <b>م. فؤاد عباس (Fouad Abbas)</b> | لتطوير البرمجيات وحلول الأعمال" if IS_AR else "Developed by: <b>Eng. Fouad Abbas</b> | Business Software Solutions"
 }
@@ -109,7 +107,6 @@ st.markdown(f"""
         background-color: #0d6efd !important;
         color: #ffffff !important;
     }}
-    /* تصميم بطاقات الباقات الاحترافية (SaaS Pricing Table) */
     .saas-card {{
         border: 1px solid #e0e6ed;
         border-radius: 16px;
@@ -118,7 +115,6 @@ st.markdown(f"""
         color: #1a1a1a !important;
         box-shadow: 0 8px 24px rgba(149, 157, 165, 0.12);
         text-align: center;
-        transition: transform 0.2s ease;
         margin-bottom: 12px;
     }}
     .saas-card-featured {{
@@ -129,7 +125,6 @@ st.markdown(f"""
         color: #1a1a1a !important;
         box-shadow: 0 10px 28px rgba(13, 110, 253, 0.18);
         text-align: center;
-        position: relative;
         margin-bottom: 12px;
     }}
     .saas-card h3, .saas-card h4, .saas-card p, .saas-card b, .saas-card span,
@@ -137,7 +132,7 @@ st.markdown(f"""
         color: #1a1a1a !important;
     }}
     .price-tag {{
-        font-size: 1.9em;
+        font-size: 1.8em;
         font-weight: 800;
         color: #0d6efd !important;
         margin: 10px 0;
@@ -157,13 +152,11 @@ st.markdown(f"""
         border-radius: 12px;
         text-align: center;
         margin-bottom: 20px;
-        box-shadow: 0 4px 12px rgba(25, 135, 84, 0.2);
     }}
-    .trial-banner h4, .trial-banner p, .trial-banner b {{
+    .trial-banner h4, .trial-banner p {{
         color: #ffffff !important;
         margin: 0;
     }}
-    /* تحويل زر Popover إلى أيقونة دائرية عائمة مثل أيقونة الواتساب في زاوية الشاشة */
     [data-testid="stPopover"] {{
         position: fixed;
         bottom: 25px;
@@ -171,21 +164,15 @@ st.markdown(f"""
         z-index: 99999;
     }}
     [data-testid="stPopover"] > button {{
-        width: 62px !important;
-        height: 62px !important;
+        width: 60px !important;
+        height: 60px !important;
         border-radius: 50% !important;
         background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%) !important;
         color: #ffffff !important;
-        font-size: 26px !important;
+        font-size: 24px !important;
         box-shadow: 0 6px 20px rgba(13, 110, 253, 0.45) !important;
         border: 2px solid #ffffff !important;
         padding: 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-    }}
-    [data-testid="stPopover"] > button:hover {{
-        transform: scale(1.08);
     }}
     [data-testid="stPopover"] > button svg {{
         display: none !important;
@@ -323,10 +310,10 @@ if "chat_history" not in st.session_state:
         {"role": "assistant", "content": "مرحباً بك! 🤖 أنا المساعد الذكي. اسألني أي سؤال حول الباقات أو طريقة الاستخدام."}
     ]
 
-# --- 4. أيقونة المساعد الذكي العائمة (Floating Chat Icon) ---
+# --- 4. أيقونة المساعد الذكي العائمة ---
 with st.popover("🤖"):
     st.markdown("### 🤖 المساعد الذكي الفوري")
-    chat_box = st.container(height=280)
+    chat_box = st.container(height=260)
     with chat_box:
         for msg in st.session_state.chat_history:
             with st.chat_message(msg["role"]):
@@ -339,163 +326,176 @@ with st.popover("🤖"):
             st.session_state.chat_history.append({"role": "assistant", "content": get_smart_bot_reply(pop_q)})
             st.rerun()
 
-# --- 5. بوابة الدخول وعرض الباقات الاحترافية (SaaS Pricing Grid) ---
+# --- 5. بوابة الدخول بنظام شريط التنقل العلوي (Navbar) ---
 if not st.session_state.logged_in:
-    st.markdown(f"<h2 style='text-align: center; color: #0d6efd;'>{T['portal_title']}</h2>", unsafe_allow_html=True)
-    st.markdown(f"<p style='text-align: center; color: #6c757d; margin-bottom: 20px;'>{T['portal_sub']}</p>", unsafe_allow_html=True)
-    
-    # شريط التجربة المجانية
-    st.markdown("""
-    <div class="trial-banner">
-        <h4>🎁 ابدأ الآن بتجربة مجانية لمدة 7 أيام (0 ج.م) — حتى 5 موظفين!</h4>
-        <p style="font-size: 0.92em; margin-top: 4px;">سجّل شركتك بالأسفل وجرّب النظام بالكامل على ملفاتك الحقيقية قبل دفع أي اشتراك.</p>
-    </div>
-    """, unsafe_allow_html=True)
+    if "show_pricing_page" not in st.session_state:
+        st.session_state.show_pricing_page = False
 
-    # 4 بطاقات متجاورة بتصميم SaaS احترافي
-    c1, c2, c3, c4 = st.columns(4)
-    with c1:
-        st.markdown("""
-        <div class="saas-card">
-            <h4 style="color:#0d6efd !important;">🥉 الباقة الصغيرة</h4>
-            <div class="price-tag">1,200 <small style="font-size:0.45em; color:#555 !important;">ج.م / شهرياً</small></div>
-            <p style="font-size:0.85em; color:#666 !important;">مناسبة للشركات الناشئة</p>
-            <div class="feature-list">
-                ✅ حتى <b>5 موظفين / خطوط</b><br>
-                ✅ حساب المكالمات بالثانية<br>
-                ✅ دعم جميع الشبكات المصرية<br>
-                ✅ دليل ربط الخطوط بالموظفين<br>
-                ✅ إصدار فواتير ضريبية PDF
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-    with c2:
-        st.markdown("""
-        <div class="saas-card-featured">
-            <span style="background:#0d6efd; color:#ffffff !important; padding:3px 12px; border-radius:20px; font-size:0.78em; font-weight:bold;">⭐ الأكثر طلباً</span>
-            <h4 style="color:#0d6efd !important; margin-top:8px;">🥈 الباقة المتوسطة</h4>
-            <div class="price-tag">2,500 <small style="font-size:0.45em; color:#555 !important;">ج.م / شهرياً</small></div>
-            <p style="font-size:0.85em; color:#666 !important;">مثالية لمكاتب العقارات والسياحة</p>
-            <div class="feature-list">
-                ✅ حتى <b>15 موظف / خط</b><br>
-                ✅ رفع ملفات متعددة دفعة واحدة<br>
-                ✅ باقات مجمعة وفردية للموظفين<br>
-                ✅ تقارير أداء ومقارنة الموظفين<br>
-                ✅ دعم فني مباشر عبر واتساب
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-    with c3:
-        st.markdown("""
-        <div class="saas-card">
-            <h4 style="color:#0d6efd !important;">🥇 الباقة الكبرى</h4>
-            <div class="price-tag">5,000 <small style="font-size:0.45em; color:#555 !important;">ج.م / شهرياً</small></div>
-            <p style="font-size:0.85em; color:#666 !important;">لمراكز الكول سنتر والشركات الكبرى</p>
-            <div class="feature-list">
-                ✅ <b>عدد مفتوح</b> من الموظفين<br>
-                ✅ أرشيف غير محدود للفواتير<br>
-                ✅ تخصيص كامل لمعاملات الشبكات<br>
-                ✅ فواتير مستقلة لكل موظف<br>
-                ✅ أولوية قصوى في الدعم الفني
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-    with c4:
-        st.markdown("""
-        <div class="saas-card" style="border-top: 5px solid #ffc107;">
-            <span style="background:#ffc107; color:#1a1a1a !important; padding:3px 12px; border-radius:20px; font-size:0.78em; font-weight:bold;">👑 وفر 60%</span>
-            <h4 style="color:#b58100 !important; margin-top:8px;">💎 الباقة السنوية VIP</h4>
-            <div class="price-tag" style="color:#b58100 !important;">24,000 <small style="font-size:0.45em; color:#555 !important;">ج.م / سنوياً</small></div>
-            <p style="font-size:0.85em; color:#666 !important;">بدلاً من 60,000 ج.م</p>
-            <div class="feature-list">
-                ✅ <b>عدد مفتوح</b> طوال العام<br>
-                ✅ جميع مزايا الباقة الكبرى<br>
-                ✅ استقرار كامل للسعر لمدة سنة<br>
-                ✅ تدريب وتهيئة مجانية للفريق<br>
-                ✅ دعم فني VIP على مدار الساعة
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+    nav1, nav2, nav3, nav4 = st.columns([3, 1.3, 1.3, 1.2])
+    with nav1:
+        st.markdown("<h3 style='color:#0d6efd; margin:0;'>🌐 Telecom Billing Pro</h3>", unsafe_allow_html=True)
+    with nav2:
+        if st.button("🔑 تسجيل الدخول / التسجيل", use_container_width=True, type="secondary" if st.session_state.show_pricing_page else "primary"):
+            st.session_state.show_pricing_page = False
+            st.rerun()
+    with nav3:
+        if st.button("💎 الباقات والتسعير", use_container_width=True, type="primary" if st.session_state.show_pricing_page else "secondary"):
+            st.session_state.show_pricing_page = True
+            st.rerun()
+    with nav4:
+        st.link_button("💬 واتساب", "https://wa.me", use_container_width=True)
 
     st.divider()
 
-    # قسم تسجيل الدخول وتسجيل شركة جديدة
-    col1, col2, col3 = st.columns([1, 1.8, 1])
-    with col2:
-        auth_tabs = st.tabs([T["tab_login"], T["tab_reg"]])
-        
-        with auth_tabs[0]:
-            with st.form("login_form"):
-                user_input = st.text_input(T["username"])
-                pass_input = st.text_input(T["password"], type="password")
-                submit_btn = st.form_submit_button(T["login_btn"], use_container_width=True, type="primary")
-                
-                if submit_btn:
-                    c.execute("SELECT password_hash, company_name, is_active, end_date, plan_name, max_employees FROM users WHERE username = ?", (user_input.strip(),))
-                    record = c.fetchone()
-                    if record and record[0] == hash_password(pass_input):
-                        is_active = record[2]
-                        end_date_str = record[3]
-                        
-                        if is_active == 1 and end_date_str and user_input.strip() != "admin":
-                            end_dt = datetime.strptime(end_date_str, "%Y-%m-%d").date()
-                            if datetime.now().date() > end_dt:
-                                c.execute("UPDATE users SET is_active = 0 WHERE username = ?", (user_input.strip(),))
-                                conn.commit()
-                                is_active = 0
+    if st.session_state.show_pricing_page:
+        st.markdown("<h2 style='text-align: center; color: #0d6efd;'>💎 اختر الباقة المناسبة لحجم شركتك</h2>", unsafe_allow_html=True)
+        st.markdown("<p style='text-align: center; color: #6c757d; margin-bottom: 20px;'>ابدأ بتجربة مجانية 7 أيام بدون أي التزام، أو اختر باقتك الشهرية أو السنوية.</p>", unsafe_allow_html=True)
 
-                        if is_active == 1:
-                            st.session_state.logged_in = True
-                            st.session_state.username = user_input.strip()
-                            st.session_state.company_name = record[1]
-                            st.session_state.end_date = end_date_str
-                            st.session_state.plan_name = record[4]
-                            st.session_state.max_employees = record[5] if record[5] else 5
-                            st.rerun()
-                        else:
-                            if end_date_str:
-                                st.error(f"⛔ انتهت مدة اشتراكك بتاريخ ({end_date_str}). يرجى التواصل مع الإدارة لتجديد الباقة.")
-                            else:
-                                st.warning("⏳ حساب شركتك مسجل بنجاح ولكنه بانتظار التفعيل من الإدارة. سنتواصل معك قريباً.")
-                    else:
-                        st.error("❌ اسم المستخدم أو كلمة المرور غير صحيحة.")
-
-        with auth_tabs[1]:
-            with st.form("register_form"):
-                reg_comp = st.text_input(T["comp_name"])
-                reg_phone = st.text_input(T["phone"])
-                reg_plan = st.selectbox(T["choose_plan"], list(PLANS_INFO.keys()))
-                reg_user = st.text_input(T["username"])
-                reg_pass = st.text_input(T["password"], type="password")
-                reg_btn = st.form_submit_button(T["reg_btn"], use_container_width=True)
-                
-                if reg_btn:
-                    if reg_comp and reg_phone and reg_user and reg_pass:
-                        try:
-                            p_data = PLANS_INFO[reg_plan]
-                            c.execute("""INSERT INTO users 
-                                         (username, password_hash, company_name, phone, plan_name, plan_days, max_employees, is_active) 
-                                         VALUES (?, ?, ?, ?, ?, ?, ?, 0)""",
-                                      (reg_user.strip(), hash_password(reg_pass), reg_comp.strip(), reg_phone.strip(), reg_plan, p_data["days"], p_data["max_emp"]))
-                            conn.commit()
-                            st.success(f"🎉 تم تسجيل طلب ({reg_comp}) بنجاح! سنتواصل معك لتفعيل الحساب.")
-                        except sqlite3.IntegrityError:
-                            st.error("⚠️ اسم المستخدم هذا مستخدم بالفعل، يرجى اختيار اسم آخر.")
-                    else:
-                        st.warning("يرجى ملء جميع الحقول المطلوبة.")
-
-        st.markdown(f"""
-        <div style="text-align: center; margin-top: 25px; padding: 18px; border: 1px solid #dee2e6; background-color: #f8f9fa; border-radius: 12px; color: #1a1a1a !important;">
-            <h4 style="color: #1a1a1a !important; margin-bottom: 6px;">{T['contact_header']}</h4>
-            <p style="color: #495057 !important; margin-bottom: 12px;">{T['contact_sub']}</p>
-            <a href="https://wa.me" target="_blank" style="background-color: #25D366; color: #ffffff !important; padding: 9px 18px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 4px; display: inline-block;">
-                💬 WhatsApp: 01010169726
-            </a>
-            <a href="mailto:foshbeso@gmail.com" style="background-color: #0d6efd; color: #ffffff !important; padding: 9px 18px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 4px; display: inline-block;">
-                ✉️ foshbeso@gmail.com
-            </a>
+        st.markdown("""
+        <div class="trial-banner">
+            <h4>🎁 تجربة مجانية لمدة 7 أيام (0 ج.م) — حتى 5 موظفين!</h4>
+            <p style="font-size: 0.92em; margin-top: 4px;">سجّل شركتك الآن وجرّب النظام بالكامل على ملفاتك الحقيقية قبل دفع أي اشتراك.</p>
         </div>
         """, unsafe_allow_html=True)
+
+        c1, c2, c3, c4 = st.columns(4)
+        with c1:
+            st.markdown("""
+            <div class="saas-card">
+                <h4 style="color:#0d6efd !important;">🥉 الباقة الصغيرة</h4>
+                <div class="price-tag">1,200 <small style="font-size:0.45em; color:#555 !important;">ج.م / شهرياً</small></div>
+                <p style="font-size:0.85em; color:#666 !important;">مناسبة للشركات الناشئة</p>
+                <div class="feature-list">
+                    ✅ حتى <b>5 موظفين / خطوط</b><br>
+                    ✅ حساب المكالمات بالثانية<br>
+                    ✅ دعم جميع الشبكات المصرية<br>
+                    ✅ دليل ربط الخطوط بالموظفين<br>
+                    ✅ إصدار فواتير ضريبية PDF
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+        with c2:
+            st.markdown("""
+            <div class="saas-card-featured">
+                <span style="background:#0d6efd; color:#ffffff !important; padding:3px 12px; border-radius:20px; font-size:0.78em; font-weight:bold;">⭐ الأكثر طلباً</span>
+                <h4 style="color:#0d6efd !important; margin-top:8px;">🥈 الباقة المتوسطة</h4>
+                <div class="price-tag">2,500 <small style="font-size:0.45em; color:#555 !important;">ج.م / شهرياً</small></div>
+                <p style="font-size:0.85em; color:#666 !important;">مثالية لمكاتب العقارات والسياحة</p>
+                <div class="feature-list">
+                    ✅ حتى <b>15 موظف / خط</b><br>
+                    ✅ رفع ملفات متعددة دفعة واحدة<br>
+                    ✅ باقات مجمعة وفردية للموظفين<br>
+                    ✅ تقارير أداء ومقارنة الموظفين<br>
+                    ✅ دعم فني مباشر عبر واتساب
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+        with c3:
+            st.markdown("""
+            <div class="saas-card">
+                <h4 style="color:#0d6efd !important;">🥇 الباقة الكبرى</h4>
+                <div class="price-tag">5,000 <small style="font-size:0.45em; color:#555 !important;">ج.م / شهرياً</small></div>
+                <p style="font-size:0.85em; color:#666 !important;">لمراكز الكول سنتر والشركات الكبرى</p>
+                <div class="feature-list">
+                    ✅ <b>عدد مفتوح</b> من الموظفين<br>
+                    ✅ أرشيف غير محدود للفواتير<br>
+                    ✅ تخصيص كامل لمعاملات الشبكات<br>
+                    ✅ فواتير مستقلة لكل موظف<br>
+                    ✅ أولوية قصوى في الدعم الفني
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+        with c4:
+            st.markdown("""
+            <div class="saas-card" style="border-top: 5px solid #ffc107;">
+                <span style="background:#ffc107; color:#1a1a1a !important; padding:3px 12px; border-radius:20px; font-size:0.78em; font-weight:bold;">👑 وفر 60%</span>
+                <h4 style="color:#b58100 !important; margin-top:8px;">💎 الباقة السنوية VIP</h4>
+                <div class="price-tag" style="color:#b58100 !important;">24,000 <small style="font-size:0.45em; color:#555 !important;">ج.م / سنوياً</small></div>
+                <p style="font-size:0.85em; color:#666 !important;">بدلاً من 60,000 ج.م</p>
+                <div class="feature-list">
+                    ✅ <b>عدد مفتوح</b> طوال العام<br>
+                    ✅ جميع مزايا الباقة الكبرى<br>
+                    ✅ استقرار كامل للسعر لمدة سنة<br>
+                    ✅ تدريب وتهيئة مجانية للفريق<br>
+                    ✅ دعم فني VIP على مدار الساعة
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.write("")
+        b_col1, b_col2, b_col3 = st.columns([1.5, 1, 1.5])
+        with b_col2:
+            if st.button("🚀 سجّل شركتك واشترك الآن", use_container_width=True, type="primary"):
+                st.session_state.show_pricing_page = False
+                st.rerun()
+
+    else:
+        st.markdown(f"<h2 style='text-align: center; color: #0d6efd;'>{T['portal_title']}</h2>", unsafe_allow_html=True)
+        st.markdown(f"<p style='text-align: center; color: #6c757d; margin-bottom: 20px;'>{T['portal_sub']}</p>", unsafe_allow_html=True)
+
+        col1, col2, col3 = st.columns([1, 1.6, 1])
+        with col2:
+            auth_tabs = st.tabs([T["tab_login"], T["tab_reg"]])
+            
+            with auth_tabs[0]:
+                with st.form("login_form"):
+                    user_input = st.text_input(T["username"])
+                    pass_input = st.text_input(T["password"], type="password")
+                    submit_btn = st.form_submit_button(T["login_btn"], use_container_width=True, type="primary")
+                    
+                    if submit_btn:
+                        c.execute("SELECT password_hash, company_name, is_active, end_date, plan_name, max_employees FROM users WHERE username = ?", (user_input.strip(),))
+                        record = c.fetchone()
+                        if record and record[0] == hash_password(pass_input):
+                            is_active = record[2]
+                            end_date_str = record[3]
+                            
+                            if is_active == 1 and end_date_str and user_input.strip() != "admin":
+                                end_dt = datetime.strptime(end_date_str, "%Y-%m-%d").date()
+                                if datetime.now().date() > end_dt:
+                                    c.execute("UPDATE users SET is_active = 0 WHERE username = ?", (user_input.strip(),))
+                                    conn.commit()
+                                    is_active = 0
+
+                            if is_active == 1:
+                                st.session_state.logged_in = True
+                                st.session_state.username = user_input.strip()
+                                st.session_state.company_name = record[1]
+                                st.session_state.end_date = end_date_str
+                                st.session_state.plan_name = record[4]
+                                st.session_state.max_employees = record[5] if record[5] else 5
+                                st.rerun()
+                            else:
+                                if end_date_str:
+                                    st.error(f"⛔ انتهت مدة اشتراكك بتاريخ ({end_date_str}). يرجى التواصل مع الإدارة لتجديد الباقة.")
+                                else:
+                                    st.warning("⏳ حساب شركتك مسجل بنجاح ولكنه بانتظار التفعيل من الإدارة. سنتواصل معك قريباً.")
+                        else:
+                            st.error("❌ اسم المستخدم أو كلمة المرور غير صحيحة.")
+
+            with auth_tabs[1]:
+                with st.form("register_form"):
+                    reg_comp = st.text_input(T["comp_name"])
+                    reg_phone = st.text_input(T["phone"])
+                    reg_plan = st.selectbox(T["choose_plan"], list(PLANS_INFO.keys()))
+                    reg_user = st.text_input(T["username"])
+                    reg_pass = st.text_input(T["password"], type="password")
+                    reg_btn = st.form_submit_button(T["reg_btn"], use_container_width=True)
+                    
+                    if reg_btn:
+                        if reg_comp and reg_phone and reg_user and reg_pass:
+                            try:
+                                p_data = PLANS_INFO[reg_plan]
+                                c.execute("""INSERT INTO users 
+                                             (username, password_hash, company_name, phone, plan_name, plan_days, max_employees, is_active) 
+                                             VALUES (?, ?, ?, ?, ?, ?, ?, 0)""",
+                                          (reg_user.strip(), hash_password(reg_pass), reg_comp.strip(), reg_phone.strip(), reg_plan, p_data["days"], p_data["max_emp"]))
+                                conn.commit()
+                                st.success(f"🎉 تم تسجيل طلب ({reg_comp}) بنجاح! سنتواصل معك لتفعيل الحساب.")
+                            except sqlite3.IntegrityError:
+                                st.error("⚠️ اسم المستخدم هذا مستخدم بالفعل، يرجى اختيار اسم آخر.")
+                        else:
+                            st.warning("يرجى ملء جميع الحقول المطلوبة.")
 
     render_footer()
     st.stop()
