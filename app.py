@@ -11,7 +11,9 @@ st.set_page_config(page_title="Telecom Billing Pro | Enterprise Call Analytics",
 if "lang" not in st.session_state:
     st.session_state.lang = "AR"
 
-lang_col1, lang_col2 = st.columns([5.5, 1.2])
+lang_col1, lang_col2 = st.columns([5.5, 1.3])
+with lang_col1:
+    st.markdown("<h3 style='color:#0d6efd; margin:0; padding-top:4px;'>🌐 Telecom Billing Pro</h3>", unsafe_allow_html=True)
 with lang_col2:
     selected_lang = st.selectbox(
         "🌐 Language / اللغة",
@@ -185,20 +187,18 @@ with st.popover("🤖"):
 if not st.session_state.logged_in:
     if "show_pricing_page" not in st.session_state:
         st.session_state.show_pricing_page = False
-
-    nav1, nav2, nav3, nav4 = st.columns([3, 1.3, 1.3, 1.2])
+    nav1, nav2, nav3 = st.columns([1.5, 1.5, 1.2])
     with nav1:
-        st.markdown("<h3 style='color:#0d6efd; margin:0;'>🌐 Telecom Billing Pro</h3>", unsafe_allow_html=True)
-    with nav2:
         if st.button(T["nav_login"], use_container_width=True, type="secondary" if st.session_state.show_pricing_page else "primary"):
             st.session_state.show_pricing_page = False
             st.rerun()
-    with nav3:
+    with nav2:
         if st.button(T["nav_pricing"], use_container_width=True, type="primary" if st.session_state.show_pricing_page else "secondary"):
             st.session_state.show_pricing_page = True
             st.rerun()
-    with nav4:
+    with nav3:
         st.link_button(T["nav_wa"], "https://wa.me", use_container_width=True)
+
 
     st.divider()
 
