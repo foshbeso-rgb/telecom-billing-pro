@@ -14,9 +14,12 @@ if "lang" not in st.session_state:
 def change_language():
     st.session_state.lang = "AR" if "العربية" in st.session_state.lang_selector else "EN"
 
-lang_col1, lang_col2 = st.columns([5.5, 1.3])
+lang_col1, lang_col2 = st.columns([6.5, 1.3])
 with lang_col1:
-    st.markdown("<h3 style='color:#0d6efd; margin:0; padding-top:4px;'>🌐 Telecom Billing Pro</h3>", unsafe_allow_html=True)
+    st.markdown(
+        f"<h3 style='color:#0d6efd; margin:0; padding-top:4px; text-align: {'right' if st.session_state.lang == 'AR' else 'left'};'>🌐 Telecom Billing Pro</h3>",
+        unsafe_allow_html=True
+    )
 with lang_col2:
     st.selectbox(
         "🌐 Language / اللغة",
@@ -26,6 +29,7 @@ with lang_col2:
         on_change=change_language,
         label_visibility="collapsed"
     )
+
 
 IS_AR = (st.session_state.lang == "AR")
 
