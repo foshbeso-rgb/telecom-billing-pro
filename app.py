@@ -13,7 +13,7 @@ st.set_page_config(page_title="Telecom Billing Pro | Enterprise Call Analytics",
 if "lang" not in st.session_state:
     st.session_state.lang = "AR"
 
-lang_col1, lang_col2 = st.columns([5, 1.5])
+lang_col1, lang_col2 = st.columns([5.5, 1.2])
 with lang_col2:
     selected_lang = st.selectbox(
         "🌐 Language / اللغة",
@@ -78,7 +78,7 @@ T = {
     "footer_dev": "تطوير وبرمجة: <b>م. فؤاد عباس (Fouad Abbas)</b> | لتطوير البرمجيات وحلول الأعمال" if IS_AR else "Developed by: <b>Eng. Fouad Abbas</b> | Business Software Solutions"
 }
 
-# --- 2. تنسيقات CSS متجاوبة للموبايل ومقاومة للوضع الليلي (Dark Mode Proof) ---
+# --- 2. تنسيقات CSS الاحترافية + أيقونة المساعد الذكي الدائرية العائمة ---
 st.markdown(f"""
 <style>
     [data-testid="stToolbar"] {{ visibility: hidden; }}
@@ -88,12 +88,11 @@ st.markdown(f"""
         text-align: {T['align']};
     }}
     [data-testid="stMetric"] {{
-        background-color: #f8f9fa;
+        background-color: #f8f9fa !important;
         border: 1px solid #e9ecef;
         {T['border_side']}: 5px solid #0d6efd;
         padding: 15px 20px;
         border-radius: 10px;
-        color: #1a1a1a !important;
     }}
     [data-testid="stMetric"] label, [data-testid="stMetric"] div {{
         color: #1a1a1a !important;
@@ -110,30 +109,86 @@ st.markdown(f"""
         background-color: #0d6efd !important;
         color: #ffffff !important;
     }}
-    /* تثبيت ألوان النصوص داخل بطاقات الباقات لمنع شفافيتها في الوضع الليلي على الموبايل */
-    .pricing-card {{
-        border: 1px solid #ced4da;
-        border-radius: 12px;
-        padding: 16px;
+    /* تصميم بطاقات الباقات الاحترافية (SaaS Pricing Table) */
+    .saas-card {{
+        border: 1px solid #e0e6ed;
+        border-radius: 16px;
+        padding: 22px 18px;
         background-color: #ffffff !important;
         color: #1a1a1a !important;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        box-shadow: 0 8px 24px rgba(149, 157, 165, 0.12);
+        text-align: center;
+        transition: transform 0.2s ease;
         margin-bottom: 12px;
     }}
-    .pricing-card h3, .pricing-card h4, .pricing-card p, .pricing-card b, .pricing-card small {{
-        color: #1a1a1a !important;
-    }}
-    .pricing-card-pro {{
+    .saas-card-featured {{
         border: 2px solid #0d6efd;
-        border-radius: 12px;
-        padding: 16px;
-        background-color: #eef5ff !important;
+        border-radius: 16px;
+        padding: 22px 18px;
+        background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 100%) !important;
         color: #1a1a1a !important;
-        box-shadow: 0 6px 15px rgba(13,110,253,0.15);
+        box-shadow: 0 10px 28px rgba(13, 110, 253, 0.18);
+        text-align: center;
+        position: relative;
         margin-bottom: 12px;
     }}
-    .pricing-card-pro h3, .pricing-card-pro h4, .pricing-card-pro p, .pricing-card-pro b, .pricing-card-pro small {{
+    .saas-card h3, .saas-card h4, .saas-card p, .saas-card b, .saas-card span,
+    .saas-card-featured h3, .saas-card-featured h4, .saas-card-featured p, .saas-card-featured b, .saas-card-featured span {{
         color: #1a1a1a !important;
+    }}
+    .price-tag {{
+        font-size: 1.9em;
+        font-weight: 800;
+        color: #0d6efd !important;
+        margin: 10px 0;
+    }}
+    .feature-list {{
+        text-align: {T['align']};
+        font-size: 0.92em;
+        line-height: 1.9;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #edf2f7;
+    }}
+    .trial-banner {{
+        background: linear-gradient(90deg, #198754 0%, #20c997 100%);
+        color: #ffffff !important;
+        padding: 14px 20px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px rgba(25, 135, 84, 0.2);
+    }}
+    .trial-banner h4, .trial-banner p, .trial-banner b {{
+        color: #ffffff !important;
+        margin: 0;
+    }}
+    /* تحويل زر Popover إلى أيقونة دائرية عائمة مثل أيقونة الواتساب في زاوية الشاشة */
+    [data-testid="stPopover"] {{
+        position: fixed;
+        bottom: 25px;
+        left: 25px;
+        z-index: 99999;
+    }}
+    [data-testid="stPopover"] > button {{
+        width: 62px !important;
+        height: 62px !important;
+        border-radius: 50% !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%) !important;
+        color: #ffffff !important;
+        font-size: 26px !important;
+        box-shadow: 0 6px 20px rgba(13, 110, 253, 0.45) !important;
+        border: 2px solid #ffffff !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }}
+    [data-testid="stPopover"] > button:hover {{
+        transform: scale(1.08);
+    }}
+    [data-testid="stPopover"] > button svg {{
+        display: none !important;
     }}
     .guide-box {{
         background-color: #f8f9fa !important;
@@ -221,31 +276,31 @@ PLANS_INFO = {
 def get_smart_bot_reply(question):
     q = question.lower().strip()
     if any(w in q for w in ["سعر", "باقة", "باقات", "اشتراك", "فلوس", "كام", "price", "plan", "cost"]):
-        return ("💎 **باقات الاشتراك المتاحة:**\n"
-                "1. **تجربة مجانية (7 أيام):** 0 جنيه (حتى 5 موظفين).\n"
-                "2. **الباقة الصغيرة (5 موظفين):** 1,200 جنيه شهرياً.\n"
-                "3. **الباقة المتوسطة (15 موظف):** 2,500 جنيه شهرياً.\n"
-                "4. **الباقة الكبرى (مفتوحة):** 5,000 جنيه شهرياً.\n"
-                "5. **الباقة السنوية VIP (مفتوحة):** 24,000 جنيه سنوياً.")
+        return ("💎 **باقات الاشتراك:**\n"
+                "• **تجربة مجانية:** 7 أيام (0 ج.م).\n"
+                "• **باقة صغيرة (5 موظفين):** 1,200 ج.م / شهرياً.\n"
+                "• **باقة متوسطة (15 موظف):** 2,500 ج.م / شهرياً.\n"
+                "• **باقة كبرى (مفتوحة):** 5,000 ج.م / شهرياً.\n"
+                "• **باقة سنوية VIP:** 24,000 ج.م / سنوياً.")
     elif any(w in q for w in ["دفع", "تحويل", "فودافون", "انستاباي", "pay", "instapay", "تفعيل"]):
         return ("💳 **طرق الدفع والتفعيل:**\n"
-                "التحويل عبر **إنستاباي (InstaPay)** أو **فودافون كاش** على الرقم `01010169726`، وإرسال صورة التحويل على واتساب لتفعيل الحساب فوراً.")
+                "عبر **إنستاباي (InstaPay)** أو **فودافون كاش** على `01010169726`، وإرسال صورة التحويل على واتساب لتفعيل الحساب فوراً.")
     elif any(w in q for w in ["ملف", "csv", "رفع", "اكسيل", "excel", "سجل", "upload", "سنترال", "موبايل"]):
-        return ("📂 **طريقة تجهيز ورفع سجل المكالمات:**\n"
+        return ("📂 **طريقة رفع سجل المكالمات:**\n"
                 "- **من السنترال:** صدّر تقرير (CDR) بصيغة CSV.\n"
-                "- **من موبايل الموظف:** استخدم تطبيق *Call Log Backup & Restore* لتصدير CSV وسمِّ الملف باسم الموظف (مثل `أحمد.csv`) وارفعه من زر `Browse files`.")
+                "- **من الموبايل:** استخدم تطبيق *Call Log Backup & Restore* لتصدير CSV وسمِّ الملف باسم الموظف (مثل `أحمد.csv`).")
     elif any(w in q for w in ["خطوط", "دليل", "رقم", "شبكة", "شبكات", "directory", "line"]):
-        return ("📱 **تعدد الشبكات والخطوط المسجلة باسم الشركة:**\n"
-                "افتح تبويب **📱 دليل الخطوط** وأضف رقم كل خط واسم الموظف المستلم له؛ سيتعرف النظام على شبكة كل خط تلقائياً (`010`, `011`, `012`, `015`).")
+        return ("📱 **تعدد الشبكات والخطوط:**\n"
+                "افتح تبويب **📱 دليل الخطوط** وأضف رقم كل خط واسم الموظف؛ سيتعرف النظام على شبكة كل خط تلقائياً (`010`, `011`, `012`, `015`).")
     elif any(w in q for w in ["باسورد", "كلمة", "نسيت", "password", "forgot", "دخول"]):
-        return ("🔑 **استعادة أو تغيير كلمة المرور:**\n"
-                "راسلنا على واتساب (`01010169726`) من رقم هاتفك المسجل لإعادة تعيينها فوراً، أو غيّرها من القائمة الجانبية بعد الدخول.")
+        return ("🔑 **استعادة كلمة المرور:**\n"
+                "راسلنا على واتساب (`01010169726`) من رقم هاتفك المسجل لإعادة تعيينها فوراً.")
     else:
         return ("🤖 أهلاً بك! اسألني عن:\n"
-                "• **الباقات والأسعار وطرق الدفع**\n"
-                "• **كيفية استخراج ورفع ملفات (CSV)**\n"
-                "• **ربط خطوط الشركة وتعدد الشبكات**\n"
-                "• **استعادة كلمة المرور**")
+                "• **الباقات والأسعار**\n"
+                "• **كيفية رفع ملفات (CSV)**\n"
+                "• **دليل خطوط الشركة وتعدد الشبكات**\n"
+                "• **طرق الدفع واستعادة كلمة المرور**")
 
 def render_footer():
     st.markdown(f"""
@@ -265,97 +320,107 @@ if "logged_in" not in st.session_state:
 
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = [
-        {"role": "assistant", "content": "أهلاً بك! 🤖 أنا المساعد الذكي للنظام. اسألني عن الأسعار، طريقة رفع الملفات، أو تعدد الشبكات."}
+        {"role": "assistant", "content": "مرحباً بك! 🤖 أنا المساعد الذكي. اسألني أي سؤال حول الباقات أو طريقة الاستخدام."}
     ]
 
-# --- 4. المساعد الذكي كأيقونة جانبية دائمة في القائمة الجانبية (Sidebar) ---
-st.sidebar.markdown("### 🤖 المساعد الذكي الفوري")
-with st.sidebar.expander("💬 اضغط هنا لسؤال المساعد الذكي", expanded=False):
-    for msg in st.session_state.chat_history[-4:]:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
+# --- 4. أيقونة المساعد الذكي العائمة (Floating Chat Icon) ---
+with st.popover("🤖"):
+    st.markdown("### 🤖 المساعد الذكي الفوري")
+    chat_box = st.container(height=280)
+    with chat_box:
+        for msg in st.session_state.chat_history:
+            with st.chat_message(msg["role"]):
+                st.markdown(msg["content"])
     
-    sidebar_q = st.text_input("اكتب سؤالك هنا:", key="side_bot_q", placeholder="مثال: ما هي الأسعار؟")
-    if st.button("إرسال السؤال 🚀", key="side_bot_btn", use_container_width=True):
-        if sidebar_q:
-            st.session_state.chat_history.append({"role": "user", "content": sidebar_q})
-            st.session_state.chat_history.append({"role": "assistant", "content": get_smart_bot_reply(sidebar_q)})
+    pop_q = st.text_input("اكتب سؤالك هنا...", key="float_bot_input", placeholder="مثال: ما هي الأسعار؟")
+    if st.button("إرسال 🚀", key="float_bot_btn", use_container_width=True, type="primary"):
+        if pop_q:
+            st.session_state.chat_history.append({"role": "user", "content": pop_q})
+            st.session_state.chat_history.append({"role": "assistant", "content": get_smart_bot_reply(pop_q)})
             st.rerun()
 
-st.sidebar.divider()
-
-# --- 5. بوابة الدخول وعرض الباقات في مقدمة الصفحة بوضوح ---
+# --- 5. بوابة الدخول وعرض الباقات الاحترافية (SaaS Pricing Grid) ---
 if not st.session_state.logged_in:
     st.markdown(f"<h2 style='text-align: center; color: #0d6efd;'>{T['portal_title']}</h2>", unsafe_allow_html=True)
-    st.markdown(f"<p style='text-align: center; color: #6c757d;'>{T['portal_sub']}</p>", unsafe_allow_html=True)
+    st.markdown(f"<p style='text-align: center; color: #6c757d; margin-bottom: 20px;'>{T['portal_sub']}</p>", unsafe_allow_html=True)
     
-    # قسم الباقات والأسعار في أعلى الصفحة بشكل بارز وواضح على الموبايل والكمبيوتر
-    st.markdown("### 💎 باقات الاشتراك والمميزات" if IS_AR else "### 💎 Subscription Plans & Pricing")
-    
-    top1, top2 = st.columns(2)
-    with top1:
-        st.markdown("""
-        <div class="pricing-card" style="border-right: 6px solid #198754;">
-            <h4 style="color:#198754 !important; margin:0;">🎁 التجربة المجانية (7 أيام)</h4>
-            <h3 style="margin:5px 0;">0 ج.م <small>/ لمدة أسبوع كامل</small></h3>
-            <p style="margin:0;">✅ تجربة كاملة للنظام حتى <b>5 موظفين</b> للتأكد من دقة الحسابات قبل الاشتراك.</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with top2:
-        st.markdown("""
-        <div class="pricing-card" style="border-right: 6px solid #ffc107; background-color: #fffdf5 !important;">
-            <h4 style="color:#b58100 !important; margin:0;">👑 الباقة السنوية VIP (وفر 60%)</h4>
-            <h3 style="margin:5px 0;">24,000 ج.م <small>/ سنوياً (بدلاً من 60,000)</small></h3>
-            <p style="margin:0;">✅ <b>عدد مفتوح</b> من الموظفين + جميع المزايا + دعم فني مباشر طوال العام.</p>
-        </div>
-        """, unsafe_allow_html=True)
+    # شريط التجربة المجانية
+    st.markdown("""
+    <div class="trial-banner">
+        <h4>🎁 ابدأ الآن بتجربة مجانية لمدة 7 أيام (0 ج.م) — حتى 5 موظفين!</h4>
+        <p style="font-size: 0.92em; margin-top: 4px;">سجّل شركتك بالأسفل وجرّب النظام بالكامل على ملفاتك الحقيقية قبل دفع أي اشتراك.</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    p1, p2, p3 = st.columns(3)
-    with p1:
+    # 4 بطاقات متجاورة بتصميم SaaS احترافي
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
         st.markdown("""
-        <div class="pricing-card">
-            <h4 style="color:#0d6efd !important; margin:0;">🥉 باقة الشركات الصغيرة</h4>
-            <h3 style="margin:8px 0;">1,200 ج.م <small>/ شهرياً</small></h3>
-            <hr style="margin:8px 0;">
-            <p>✅ حتى <b>5 موظفين / خطوط</b></p>
-            <p>✅ حساب المكالمات بالثانية بدقة</p>
-            <p>✅ دعم جميع الشبكات المصرية</p>
-            <p>✅ دليل ربط الخطوط بالموظفين</p>
-            <p>✅ إصدار فواتير ضريبية رسمية</p>
+        <div class="saas-card">
+            <h4 style="color:#0d6efd !important;">🥉 الباقة الصغيرة</h4>
+            <div class="price-tag">1,200 <small style="font-size:0.45em; color:#555 !important;">ج.م / شهرياً</small></div>
+            <p style="font-size:0.85em; color:#666 !important;">مناسبة للشركات الناشئة</p>
+            <div class="feature-list">
+                ✅ حتى <b>5 موظفين / خطوط</b><br>
+                ✅ حساب المكالمات بالثانية<br>
+                ✅ دعم جميع الشبكات المصرية<br>
+                ✅ دليل ربط الخطوط بالموظفين<br>
+                ✅ إصدار فواتير ضريبية PDF
+            </div>
         </div>
         """, unsafe_allow_html=True)
-    with p2:
+    with c2:
         st.markdown("""
-        <div class="pricing-card-pro">
-            <span style="background:#0d6efd; color:#ffffff !important; padding:3px 10px; border-radius:6px; font-size:0.8em; font-weight:bold;">الأكثر طلباً</span>
-            <h4 style="color:#0d6efd !important; margin:6px 0 0 0;">🥈 الباقة المتوسطة</h4>
-            <h3 style="margin:8px 0;">2,500 ج.م <small>/ شهرياً</small></h3>
-            <hr style="margin:8px 0;">
-            <p>✅ حتى <b>15 موظف / خط</b></p>
-            <p>✅ رفع ملفات متعددة دفعة واحدة</p>
-            <p>✅ حساب الباقات المجمعة والفردية</p>
-            <p>✅ تقارير أداء ومقارنة الموظفين</p>
-            <p>✅ دعم فني مباشر عبر واتساب</p>
+        <div class="saas-card-featured">
+            <span style="background:#0d6efd; color:#ffffff !important; padding:3px 12px; border-radius:20px; font-size:0.78em; font-weight:bold;">⭐ الأكثر طلباً</span>
+            <h4 style="color:#0d6efd !important; margin-top:8px;">🥈 الباقة المتوسطة</h4>
+            <div class="price-tag">2,500 <small style="font-size:0.45em; color:#555 !important;">ج.م / شهرياً</small></div>
+            <p style="font-size:0.85em; color:#666 !important;">مثالية لمكاتب العقارات والسياحة</p>
+            <div class="feature-list">
+                ✅ حتى <b>15 موظف / خط</b><br>
+                ✅ رفع ملفات متعددة دفعة واحدة<br>
+                ✅ باقات مجمعة وفردية للموظفين<br>
+                ✅ تقارير أداء ومقارنة الموظفين<br>
+                ✅ دعم فني مباشر عبر واتساب
+            </div>
         </div>
         """, unsafe_allow_html=True)
-    with p3:
+    with c3:
         st.markdown("""
-        <div class="pricing-card">
-            <h4 style="color:#0d6efd !important; margin:0;">🥇 باقة الشركات الكبرى</h4>
-            <h3 style="margin:8px 0;">5,000 ج.م <small>/ شهرياً</small></h3>
-            <hr style="margin:8px 0;">
-            <p>✅ <b>عدد مفتوح</b> من الموظفين</p>
-            <p>✅ مثالية لمراكز الكول سنتر</p>
-            <p>✅ أرشيف غير محدود للفواتير</p>
-            <p>✅ تخصيص كامل لمعاملات الشبكات</p>
-            <p>✅ أولوية قصوى في الدعم الفني</p>
+        <div class="saas-card">
+            <h4 style="color:#0d6efd !important;">🥇 الباقة الكبرى</h4>
+            <div class="price-tag">5,000 <small style="font-size:0.45em; color:#555 !important;">ج.م / شهرياً</small></div>
+            <p style="font-size:0.85em; color:#666 !important;">لمراكز الكول سنتر والشركات الكبرى</p>
+            <div class="feature-list">
+                ✅ <b>عدد مفتوح</b> من الموظفين<br>
+                ✅ أرشيف غير محدود للفواتير<br>
+                ✅ تخصيص كامل لمعاملات الشبكات<br>
+                ✅ فواتير مستقلة لكل موظف<br>
+                ✅ أولوية قصوى في الدعم الفني
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+    with c4:
+        st.markdown("""
+        <div class="saas-card" style="border-top: 5px solid #ffc107;">
+            <span style="background:#ffc107; color:#1a1a1a !important; padding:3px 12px; border-radius:20px; font-size:0.78em; font-weight:bold;">👑 وفر 60%</span>
+            <h4 style="color:#b58100 !important; margin-top:8px;">💎 الباقة السنوية VIP</h4>
+            <div class="price-tag" style="color:#b58100 !important;">24,000 <small style="font-size:0.45em; color:#555 !important;">ج.م / سنوياً</small></div>
+            <p style="font-size:0.85em; color:#666 !important;">بدلاً من 60,000 ج.م</p>
+            <div class="feature-list">
+                ✅ <b>عدد مفتوح</b> طوال العام<br>
+                ✅ جميع مزايا الباقة الكبرى<br>
+                ✅ استقرار كامل للسعر لمدة سنة<br>
+                ✅ تدريب وتهيئة مجانية للفريق<br>
+                ✅ دعم فني VIP على مدار الساعة
+            </div>
         </div>
         """, unsafe_allow_html=True)
 
     st.divider()
 
     # قسم تسجيل الدخول وتسجيل شركة جديدة
-    col1, col2, col3 = st.columns([1, 2, 1])
+    col1, col2, col3 = st.columns([1, 1.8, 1])
     with col2:
         auth_tabs = st.tabs([T["tab_login"], T["tab_reg"]])
         
