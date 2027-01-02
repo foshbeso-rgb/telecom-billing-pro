@@ -13,7 +13,7 @@ st.set_page_config(page_title="Telecom Billing Pro | Enterprise Call Analytics",
 if "lang" not in st.session_state:
     st.session_state.lang = "AR"
 
-lang_col1, lang_col2 = st.columns([6, 1.2])
+lang_col1, lang_col2 = st.columns([5, 1.5])
 with lang_col2:
     selected_lang = st.selectbox(
         "🌐 Language / اللغة",
@@ -25,7 +25,6 @@ with lang_col2:
 
 IS_AR = st.session_state.lang == "AR"
 
-# قاموس النصوص المترجمة
 T = {
     "dir": "rtl" if IS_AR else "ltr",
     "align": "right" if IS_AR else "left",
@@ -34,7 +33,6 @@ T = {
     "portal_sub": "راقب استهلاك خطوط موظفيك بالثانية، امنع هدر الباقات، وأصدر فواتيرك بضغطة زر." if IS_AR else "Track employee call consumption per second, prevent bundle waste, and generate instant tax invoices.",
     "tab_login": "🔑 تسجيل الدخول" if IS_AR else "🔑 Login",
     "tab_reg": "🏢 تسجيل شركة جديدة" if IS_AR else "🏢 Register Company",
-    "tab_plans": "💎 الباقات والمميزات" if IS_AR else "💎 Plans & Pricing",
     "username": "اسم المستخدم (Username):" if IS_AR else "Username:",
     "password": "كلمة المرور (Password):" if IS_AR else "Password:",
     "login_btn": "دخول للنظام 🔓" if IS_AR else "Sign In 🔓",
@@ -69,7 +67,7 @@ T = {
     "t_invoice": "🧾 الفاتورة الرسمية" if IS_AR else "🧾 Official Invoice",
     "t_lines": "📱 دليل الخطوط" if IS_AR else "📱 Lines Directory",
     "t_archive": "🗄️ الأرشيف" if IS_AR else "🗄️ Archive",
-    "t_guide": "📖 الدليل الشامل والمساعد الذكي" if IS_AR else "📖 Full Guide & AI Assistant",
+    "t_guide": "📖 دليل الاستخدام الشامل" if IS_AR else "📖 Full User Guide",
     "t_admin": "👑 الإدارة (Admin)" if IS_AR else "👑 Admin Panel",
     "emp_perf": "👥 تقرير أداء واستهلاك كل موظف" if IS_AR else "👥 Employee Consumption Performance",
     "save_inv": "💾 اعتماد وحفظ هذه الفاتورة في أرشيفك الخاص" if IS_AR else "💾 Save Invoice to Archive",
@@ -80,7 +78,7 @@ T = {
     "footer_dev": "تطوير وبرمجة: <b>م. فؤاد عباس (Fouad Abbas)</b> | لتطوير البرمجيات وحلول الأعمال" if IS_AR else "Developed by: <b>Eng. Fouad Abbas</b> | Business Software Solutions"
 }
 
-# --- 2. تنسيقات CSS ديناميكية ---
+# --- 2. تنسيقات CSS متجاوبة للموبايل ومقاومة للوضع الليلي (Dark Mode Proof) ---
 st.markdown(f"""
 <style>
     [data-testid="stToolbar"] {{ visibility: hidden; }}
@@ -95,46 +93,63 @@ st.markdown(f"""
         {T['border_side']}: 5px solid #0d6efd;
         padding: 15px 20px;
         border-radius: 10px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        color: #1a1a1a !important;
     }}
-    .stTabs [data-baseweb="tab-list"] {{ gap: 6px; }}
+    [data-testid="stMetric"] label, [data-testid="stMetric"] div {{
+        color: #1a1a1a !important;
+    }}
+    .stTabs [data-baseweb="tab-list"] {{ gap: 6px; flex-wrap: wrap; }}
     .stTabs [data-baseweb="tab"] {{
         background-color: #f1f3f5;
+        color: #1a1a1a !important;
         border-radius: 8px 8px 0 0;
         padding: 10px 14px;
         font-weight: bold;
     }}
     .stTabs [aria-selected="true"] {{
         background-color: #0d6efd !important;
-        color: white !important;
+        color: #ffffff !important;
     }}
+    /* تثبيت ألوان النصوص داخل بطاقات الباقات لمنع شفافيتها في الوضع الليلي على الموبايل */
     .pricing-card {{
-        border: 1px solid #dee2e6;
+        border: 1px solid #ced4da;
         border-radius: 12px;
-        padding: 18px;
-        background-color: #ffffff;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-        height: 100%;
+        padding: 16px;
+        background-color: #ffffff !important;
+        color: #1a1a1a !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        margin-bottom: 12px;
+    }}
+    .pricing-card h3, .pricing-card h4, .pricing-card p, .pricing-card b, .pricing-card small {{
+        color: #1a1a1a !important;
     }}
     .pricing-card-pro {{
         border: 2px solid #0d6efd;
         border-radius: 12px;
-        padding: 18px;
-        background-color: #f8fbff;
-        box-shadow: 0 6px 15px rgba(13,110,253,0.12);
-        height: 100%;
+        padding: 16px;
+        background-color: #eef5ff !important;
+        color: #1a1a1a !important;
+        box-shadow: 0 6px 15px rgba(13,110,253,0.15);
+        margin-bottom: 12px;
+    }}
+    .pricing-card-pro h3, .pricing-card-pro h4, .pricing-card-pro p, .pricing-card-pro b, .pricing-card-pro small {{
+        color: #1a1a1a !important;
     }}
     .guide-box {{
-        background-color: #f8f9fa;
-        border: 1px solid #e9ecef;
+        background-color: #f8f9fa !important;
+        color: #1a1a1a !important;
+        border: 1px solid #dee2e6;
         {T['border_side']}: 5px solid #198754;
-        padding: 18px 22px;
+        padding: 18px 20px;
         border-radius: 10px;
         margin-bottom: 15px;
     }}
+    .guide-box h4, .guide-box p, .guide-box b, .guide-box code {{
+        color: #1a1a1a !important;
+    }}
     .custom-footer {{
         text-align: center;
-        margin-top: 40px;
+        margin-top: 35px;
         padding: 15px;
         border-top: 1px solid #e9ecef;
         color: #6c757d;
@@ -202,44 +217,35 @@ PLANS_INFO = {
     "Annual VIP Plan (24,000 EGP/Yr - Unlimited) / باقة سنوية": {"days": 365, "max_emp": 9999}
 }
 
-# --- محرك المساعد الذكي (Smart AI Support Bot) ---
+# --- محرك المساعد الذكي ---
 def get_smart_bot_reply(question):
     q = question.lower().strip()
     if any(w in q for w in ["سعر", "باقة", "باقات", "اشتراك", "فلوس", "كام", "price", "plan", "cost"]):
-        return ("💎 **باقات الاشتراك المتاحة لدينا:**\n"
-                "1. **التجربة المجانية (7 أيام):** 0 جنيه (حتى 5 موظفين).\n"
+        return ("💎 **باقات الاشتراك المتاحة:**\n"
+                "1. **تجربة مجانية (7 أيام):** 0 جنيه (حتى 5 موظفين).\n"
                 "2. **الباقة الصغيرة (5 موظفين):** 1,200 جنيه شهرياً.\n"
                 "3. **الباقة المتوسطة (15 موظف):** 2,500 جنيه شهرياً.\n"
                 "4. **الباقة الكبرى (مفتوحة):** 5,000 جنيه شهرياً.\n"
-                "5. **الباقة السنوية VIP (مفتوحة):** 24,000 جنيه سنوياً (توفير 60%).")
+                "5. **الباقة السنوية VIP (مفتوحة):** 24,000 جنيه سنوياً.")
     elif any(w in q for w in ["دفع", "تحويل", "فودافون", "انستاباي", "pay", "instapay", "تفعيل"]):
-        return ("💳 **طرق الدفع وتفعيل الحساب:**\n"
-                "يتم التحصيل بسهولة عبر **إنستاباي (InstaPay)** أو **فودافون كاش** على الرقم `01010169726`، وبمجرد إرسال صورة التحويل على واتساب يتم تفعيل حسابك فوراً خلال دقائق.")
+        return ("💳 **طرق الدفع والتفعيل:**\n"
+                "التحويل عبر **إنستاباي (InstaPay)** أو **فودافون كاش** على الرقم `01010169726`، وإرسال صورة التحويل على واتساب لتفعيل الحساب فوراً.")
     elif any(w in q for w in ["ملف", "csv", "رفع", "اكسيل", "excel", "سجل", "upload", "سنترال", "موبايل"]):
         return ("📂 **طريقة تجهيز ورفع سجل المكالمات:**\n"
-                "- **من السنترال (VoIP):** صدّر تقرير المكالمات (CDR) بصيغة CSV وارفعه مباشرة.\n"
-                "- **من هواتف الموظفين (أندرويد):** استخدم تطبيق *Call Log Backup & Restore* لتصدير المكالمات بصيغة CSV، وسمِّ كل ملف باسم الموظف (مثل `أحمد.csv`)، ويمكنك رفع جميع الملفات دفعة واحدة من زر `Browse files`.")
-    elif any(w in q for w in ["خطوط", "دليل", "رقم", "شبكة", "شبكات", "directory", "line", "فودافون", "اورنج", "وي"]):
-        return ("📱 **كيف يتعامل النظام مع تعدد الشبكات والخطوط المسجلة باسم الشركة؟**\n"
-                "افتح تبويب **📱 دليل الخطوط**، وأضف رقم كل خط بيزنس مع اسم الموظف المستلم له؛ سيتعرف النظام تلقائياً على شبكة خط كل موظف (`010` فودافون، `011` اتصالات، `012` أورنج، `015` وي) ويطبق معامل الخصم الصحيح لكل خط على حدة.")
-    elif any(w in q for w in ["موحدة", "مستقلة", "فردية", "حساب", "وحدات", "pool", "individual"]):
-        return ("⚙️ **الفرق بين الباقة الموحدة والباقة المستقلة:**\n"
-                "- **باقة شركات موحدة:** يخصم استهلاك جميع الموظفين من رصيد باقة واحد كبير مشترك.\n"
-                "- **باقة مستقلة لكل موظف:** يخصص النظام لكل موظف رصيد باقة مستقل ويحسب له استهلاكه وتكلفة زيادته بشكل منفصل في نفس الجدول.")
+                "- **من السنترال:** صدّر تقرير (CDR) بصيغة CSV.\n"
+                "- **من موبايل الموظف:** استخدم تطبيق *Call Log Backup & Restore* لتصدير CSV وسمِّ الملف باسم الموظف (مثل `أحمد.csv`) وارفعه من زر `Browse files`.")
+    elif any(w in q for w in ["خطوط", "دليل", "رقم", "شبكة", "شبكات", "directory", "line"]):
+        return ("📱 **تعدد الشبكات والخطوط المسجلة باسم الشركة:**\n"
+                "افتح تبويب **📱 دليل الخطوط** وأضف رقم كل خط واسم الموظف المستلم له؛ سيتعرف النظام على شبكة كل خط تلقائياً (`010`, `011`, `012`, `015`).")
     elif any(w in q for w in ["باسورد", "كلمة", "نسيت", "password", "forgot", "دخول"]):
         return ("🔑 **استعادة أو تغيير كلمة المرور:**\n"
-                "- إذا كنت داخل حسابك، افتح قائمة **تغيير كلمة المرور** من القائمة الجانبية.\n"
-                "- إذا نسيت كلمة المرور قبل الدخول، راسلنا على واتساب (`01010169726`) من رقم هاتفك المسجل لإعادة تعيينها فوراً.")
-    elif any(w in q for w in ["امان", "خصوصية", "تسريب", "بيانات", "ارقام", "security", "privacy"]):
-        return ("🔒 **الخصوصية وأمان بيانات شركتك:**\n"
-                "النظام يعالج ملفات سجل المكالمات لحظياً في الذاكرة المؤقتة ولا يقوم بتخزين أرقام عملائك على السيرفر إطلاقاً، كما أن حساب كل شركة معزول ومشفر بالكامل.")
+                "راسلنا على واتساب (`01010169726`) من رقم هاتفك المسجل لإعادة تعيينها فوراً، أو غيّرها من القائمة الجانبية بعد الدخول.")
     else:
-        return ("🤖 أهلاً بك! يمكنني مساعدتك في أي استفسار حول:\n"
+        return ("🤖 أهلاً بك! اسألني عن:\n"
                 "• **الباقات والأسعار وطرق الدفع**\n"
-                "• **كيفية استخراج ورفع ملفات المكالمات (CSV)**\n"
+                "• **كيفية استخراج ورفع ملفات (CSV)**\n"
                 "• **ربط خطوط الشركة وتعدد الشبكات**\n"
-                "• **حماية البيانات واستعادة كلمة المرور**\n\n"
-                "اكتب سؤالك بوضوح أو تواصل معنا مباشرة عبر واتساب: `01010169726`.")
+                "• **استعادة كلمة المرور**")
 
 def render_footer():
     st.markdown(f"""
@@ -259,17 +265,99 @@ if "logged_in" not in st.session_state:
 
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = [
-        {"role": "assistant", "content": "مرحباً بك في المساعد الذكي لنظام **Telecom Billing Pro**! 🤖 اسألني أي سؤال حول طريقة الاستخدام، الباقات، رفع الملفات، أو تعدد الشبكات."}
+        {"role": "assistant", "content": "أهلاً بك! 🤖 أنا المساعد الذكي للنظام. اسألني عن الأسعار، طريقة رفع الملفات، أو تعدد الشبكات."}
     ]
 
-# --- 4. بوابة الدخول والتسجيل ---
+# --- 4. المساعد الذكي كأيقونة جانبية دائمة في القائمة الجانبية (Sidebar) ---
+st.sidebar.markdown("### 🤖 المساعد الذكي الفوري")
+with st.sidebar.expander("💬 اضغط هنا لسؤال المساعد الذكي", expanded=False):
+    for msg in st.session_state.chat_history[-4:]:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+    
+    sidebar_q = st.text_input("اكتب سؤالك هنا:", key="side_bot_q", placeholder="مثال: ما هي الأسعار؟")
+    if st.button("إرسال السؤال 🚀", key="side_bot_btn", use_container_width=True):
+        if sidebar_q:
+            st.session_state.chat_history.append({"role": "user", "content": sidebar_q})
+            st.session_state.chat_history.append({"role": "assistant", "content": get_smart_bot_reply(sidebar_q)})
+            st.rerun()
+
+st.sidebar.divider()
+
+# --- 5. بوابة الدخول وعرض الباقات في مقدمة الصفحة بوضوح ---
 if not st.session_state.logged_in:
     st.markdown(f"<h2 style='text-align: center; color: #0d6efd;'>{T['portal_title']}</h2>", unsafe_allow_html=True)
     st.markdown(f"<p style='text-align: center; color: #6c757d;'>{T['portal_sub']}</p>", unsafe_allow_html=True)
     
-    col1, col2, col3 = st.columns([1, 2.2, 1])
+    # قسم الباقات والأسعار في أعلى الصفحة بشكل بارز وواضح على الموبايل والكمبيوتر
+    st.markdown("### 💎 باقات الاشتراك والمميزات" if IS_AR else "### 💎 Subscription Plans & Pricing")
+    
+    top1, top2 = st.columns(2)
+    with top1:
+        st.markdown("""
+        <div class="pricing-card" style="border-right: 6px solid #198754;">
+            <h4 style="color:#198754 !important; margin:0;">🎁 التجربة المجانية (7 أيام)</h4>
+            <h3 style="margin:5px 0;">0 ج.م <small>/ لمدة أسبوع كامل</small></h3>
+            <p style="margin:0;">✅ تجربة كاملة للنظام حتى <b>5 موظفين</b> للتأكد من دقة الحسابات قبل الاشتراك.</p>
+        </div>
+        """, unsafe_allow_html=True)
+    with top2:
+        st.markdown("""
+        <div class="pricing-card" style="border-right: 6px solid #ffc107; background-color: #fffdf5 !important;">
+            <h4 style="color:#b58100 !important; margin:0;">👑 الباقة السنوية VIP (وفر 60%)</h4>
+            <h3 style="margin:5px 0;">24,000 ج.م <small>/ سنوياً (بدلاً من 60,000)</small></h3>
+            <p style="margin:0;">✅ <b>عدد مفتوح</b> من الموظفين + جميع المزايا + دعم فني مباشر طوال العام.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    p1, p2, p3 = st.columns(3)
+    with p1:
+        st.markdown("""
+        <div class="pricing-card">
+            <h4 style="color:#0d6efd !important; margin:0;">🥉 باقة الشركات الصغيرة</h4>
+            <h3 style="margin:8px 0;">1,200 ج.م <small>/ شهرياً</small></h3>
+            <hr style="margin:8px 0;">
+            <p>✅ حتى <b>5 موظفين / خطوط</b></p>
+            <p>✅ حساب المكالمات بالثانية بدقة</p>
+            <p>✅ دعم جميع الشبكات المصرية</p>
+            <p>✅ دليل ربط الخطوط بالموظفين</p>
+            <p>✅ إصدار فواتير ضريبية رسمية</p>
+        </div>
+        """, unsafe_allow_html=True)
+    with p2:
+        st.markdown("""
+        <div class="pricing-card-pro">
+            <span style="background:#0d6efd; color:#ffffff !important; padding:3px 10px; border-radius:6px; font-size:0.8em; font-weight:bold;">الأكثر طلباً</span>
+            <h4 style="color:#0d6efd !important; margin:6px 0 0 0;">🥈 الباقة المتوسطة</h4>
+            <h3 style="margin:8px 0;">2,500 ج.م <small>/ شهرياً</small></h3>
+            <hr style="margin:8px 0;">
+            <p>✅ حتى <b>15 موظف / خط</b></p>
+            <p>✅ رفع ملفات متعددة دفعة واحدة</p>
+            <p>✅ حساب الباقات المجمعة والفردية</p>
+            <p>✅ تقارير أداء ومقارنة الموظفين</p>
+            <p>✅ دعم فني مباشر عبر واتساب</p>
+        </div>
+        """, unsafe_allow_html=True)
+    with p3:
+        st.markdown("""
+        <div class="pricing-card">
+            <h4 style="color:#0d6efd !important; margin:0;">🥇 باقة الشركات الكبرى</h4>
+            <h3 style="margin:8px 0;">5,000 ج.م <small>/ شهرياً</small></h3>
+            <hr style="margin:8px 0;">
+            <p>✅ <b>عدد مفتوح</b> من الموظفين</p>
+            <p>✅ مثالية لمراكز الكول سنتر</p>
+            <p>✅ أرشيف غير محدود للفواتير</p>
+            <p>✅ تخصيص كامل لمعاملات الشبكات</p>
+            <p>✅ أولوية قصوى في الدعم الفني</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.divider()
+
+    # قسم تسجيل الدخول وتسجيل شركة جديدة
+    col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
-        auth_tabs = st.tabs([T["tab_login"], T["tab_reg"], T["tab_plans"], "🤖 المساعد الذكي (اسألني)"])
+        auth_tabs = st.tabs([T["tab_login"], T["tab_reg"]])
         
         with auth_tabs[0]:
             with st.form("login_form"):
@@ -331,44 +419,14 @@ if not st.session_state.logged_in:
                     else:
                         st.warning("يرجى ملء جميع الحقول المطلوبة.")
 
-        with auth_tabs[2]:
-            st.markdown("### اختر الباقة المناسبة لحجم فريقك")
-            top1, top2 = st.columns(2)
-            with top1:
-                st.markdown('<div class="pricing-card" style="border-right: 5px solid #198754;"><h4 style="color:#198754;">🎁 التجربة المجانية (7 أيام)</h4><h3>0 ج.م <small>/ لمدة أسبوع</small></h3><p>✅ تجربة كاملة للنظام حتى <b>5 موظفين</b> قبل الاشتراك الفعلي.</p></div>', unsafe_allow_html=True)
-            with top2:
-                st.markdown('<div class="pricing-card" style="border-right: 5px solid #ffc107; background-color: #fffdf5;"><h4 style="color:#b58100;">👑 الباقة السنوية (وفر 60%)</h4><h3>24,000 ج.م <small>/ سنوياً</small></h3><p>✅ <b>عدد مفتوح</b> من الموظفين + جميع المزايا + دعم VIP.</p></div>', unsafe_allow_html=True)
-            st.write("")
-            p1, p2, p3 = st.columns(3)
-            with p1:
-                st.markdown('<div class="pricing-card"><h4 style="color:#0d6efd;">🥉 باقة صغيرة</h4><h3>1,200 ج.م <small>/ شهر</small></h3><hr><p>✅ حتى <b>5 موظفين</b></p><p>✅ حساب بالثانية</p><p>✅ دليل ربط الخطوط</p></div>', unsafe_allow_html=True)
-            with p2:
-                st.markdown('<div class="pricing-card-pro"><h4 style="color:#0d6efd;">🥈 باقة متوسطة</h4><h3>2,500 ج.م <small>/ شهر</small></h3><hr><p>✅ حتى <b>15 موظف</b></p><p>✅ رفع ملفات متعددة</p><p>✅ دعم مباشر واتساب</p></div>', unsafe_allow_html=True)
-            with p3:
-                st.markdown('<div class="pricing-card"><h4 style="color:#0d6efd;">🥇 باقة كبرى</h4><h3>5,000 ج.م <small>/ شهر</small></h3><hr><p>✅ <b>عدد مفتوح</b></p><p>✅ للكول سنتر والشركات</p><p>✅ أرشيف غير محدود</p></div>', unsafe_allow_html=True)
-
-        # المساعد الذكي في بوابة الدخول للرد على الزوار
-        with auth_tabs[3]:
-            st.subheader("🤖 اسأل المساعد الذكي عن أي تفصيلة في النظام")
-            for msg in st.session_state.chat_history:
-                with st.chat_message(msg["role"]):
-                    st.markdown(msg["content"])
-            
-            user_q_guest = st.chat_input("اكتب سؤالك هنا (مثلاً: ما هي الأسعار؟ كيف أرفع الملفات؟)...", key="guest_chat")
-            if user_q_guest:
-                st.session_state.chat_history.append({"role": "user", "content": user_q_guest})
-                reply = get_smart_bot_reply(user_q_guest)
-                st.session_state.chat_history.append({"role": "assistant", "content": reply})
-                st.rerun()
-
         st.markdown(f"""
-        <div style="text-align: center; margin-top: 25px; padding: 18px; border: 1px solid #dee2e6; background-color: #f8f9fa; border-radius: 12px;">
-            <h4 style="color: #212529; margin-bottom: 6px;">{T['contact_header']}</h4>
-            <p style="color: #6c757d; margin-bottom: 12px;">{T['contact_sub']}</p>
-            <a href="https://wa.me" target="_blank" style="background-color: #25D366; color: white; padding: 9px 18px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 4px; display: inline-block;">
+        <div style="text-align: center; margin-top: 25px; padding: 18px; border: 1px solid #dee2e6; background-color: #f8f9fa; border-radius: 12px; color: #1a1a1a !important;">
+            <h4 style="color: #1a1a1a !important; margin-bottom: 6px;">{T['contact_header']}</h4>
+            <p style="color: #495057 !important; margin-bottom: 12px;">{T['contact_sub']}</p>
+            <a href="https://wa.me" target="_blank" style="background-color: #25D366; color: #ffffff !important; padding: 9px 18px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 4px; display: inline-block;">
                 💬 WhatsApp: 01010169726
             </a>
-            <a href="mailto:foshbeso@gmail.com" style="background-color: #0d6efd; color: white; padding: 9px 18px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 4px; display: inline-block;">
+            <a href="mailto:foshbeso@gmail.com" style="background-color: #0d6efd; color: #ffffff !important; padding: 9px 18px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 4px; display: inline-block;">
                 ✉️ foshbeso@gmail.com
             </a>
         </div>
@@ -418,9 +476,9 @@ ignore_zero_calls = st.sidebar.checkbox(T["ignore_zero"], value=True)
 
 st.sidebar.divider()
 st.sidebar.markdown(f"""
-<div style="text-align: center; padding: 10px; background-color: #f1f3f5; border-radius: 8px;">
-    <p style="margin-bottom: 8px; font-weight: bold; font-size: 0.9em;">{T['support_title']}</p>
-    <a href="https://wa.me" target="_blank" style="background-color: #25D366; color: white; padding: 7px 14px; text-decoration: none; border-radius: 6px; font-size: 0.85em; font-weight: bold; display: inline-block;">
+<div style="text-align: center; padding: 10px; background-color: #f1f3f5; border-radius: 8px; color: #1a1a1a !important;">
+    <p style="margin-bottom: 8px; font-weight: bold; font-size: 0.9em; color: #1a1a1a !important;">{T['support_title']}</p>
+    <a href="https://wa.me" target="_blank" style="background-color: #25D366; color: #ffffff !important; padding: 7px 14px; text-decoration: none; border-radius: 6px; font-size: 0.85em; font-weight: bold; display: inline-block;">
         💬 01010169726
     </a>
 </div>
@@ -555,7 +613,7 @@ def process_outgoing_billing(df, mode, line_dir):
     total_rem_units = round(pooled_remaining / 60, 1) if is_pooled else (round(sum(emp_balances.values()) / 60, 1) if emp_balances else bundle_units)
     return pd.DataFrame(results), total_extra_cost, total_rem_units
 
-# --- 5. واجهة العمل الرئيسية ---
+# --- 6. واجهة العمل الرئيسية ---
 st.title(f"{T['dash_title']} | {st.session_state.company_name}")
 
 with st.expander(T["upload_exp"], expanded=True):
@@ -582,7 +640,7 @@ report_df, subtotal_cost, remaining_units_final = process_outgoing_billing(calls
 
 detected_emp_count = report_df["Employee"].nunique() if not report_df.empty else 0
 if st.session_state.username != "admin" and detected_emp_count > st.session_state.max_employees:
-    st.error(f"⛔ **Plan Limit Exceeded!** Your file has **{detected_emp_count}** employees, while your current plan allows up to **{st.session_state.max_employees}**." if not IS_AR else f"⛔ **تجاوز الحد المسموح في باقتك!** الملف يحتوي على **{detected_emp_count} موظفين**، بينما باقتك تسمح بـ **{st.session_state.max_employees} موظفين** كحد أقصى.")
+    st.error(f"⛔ **تجاوز الحد المسموح في باقتك!** الملف يحتوي على **{detected_emp_count} موظفين**، بينما باقتك تسمح بـ **{st.session_state.max_employees} موظفين** كحد أقصى.")
     render_footer()
     st.stop()
 
@@ -656,16 +714,16 @@ with tabs[2]:
     inv_rem = round(inv_df["Remaining Units"].iloc[-1], 1) if not inv_df.empty else bundle_units
 
     st.markdown(f"""
-    <div style="border: 2px solid #dee2e6; border-radius: 12px; padding: 25px; background-color: #ffffff; color: #212529;">
-        <h3 style="color: #0d6efd;">Telecom Billing Invoice — {inv_title}</h3>
-        <p><strong>Date:</strong> {invoice_date} | <strong>Mode:</strong> {billing_mode}</p>
+    <div style="border: 2px solid #dee2e6; border-radius: 12px; padding: 25px; background-color: #ffffff !important; color: #1a1a1a !important;">
+        <h3 style="color: #0d6efd !important;">Telecom Billing Invoice — {inv_title}</h3>
+        <p style="color: #1a1a1a !important;"><strong>Date:</strong> {invoice_date} | <strong>Mode:</strong> {billing_mode}</p>
         <hr>
-        <p>Scope: <strong>{inv_emp_count}</strong></p>
-        <p>Total Billable Seconds: <strong>{inv_sec:,} sec</strong> ({round(inv_sec/60, 1)} min)</p>
-        <p>Remaining Bundle Units: <strong>{inv_rem:,} units</strong></p>
-        <p>Extra Cost (Out-of-Bundle): <strong>{inv_sub} EGP</strong></p>
-        <p>VAT Tax ({tax_rate}%): <strong>{inv_tax} EGP</strong></p>
-        <h4 style="color: #0d6efd;">Total Due: {inv_final} EGP</h4>
+        <p style="color: #1a1a1a !important;">Scope: <strong>{inv_emp_count}</strong></p>
+        <p style="color: #1a1a1a !important;">Total Billable Seconds: <strong>{inv_sec:,} sec</strong> ({round(inv_sec/60, 1)} min)</p>
+        <p style="color: #1a1a1a !important;">Remaining Bundle Units: <strong>{inv_rem:,} units</strong></p>
+        <p style="color: #1a1a1a !important;">Extra Cost (Out-of-Bundle): <strong>{inv_sub} EGP</strong></p>
+        <p style="color: #1a1a1a !important;">VAT Tax ({tax_rate}%): <strong>{inv_tax} EGP</strong></p>
+        <h4 style="color: #0d6efd !important;">Total Due: {inv_final} EGP</h4>
     </div>
     """, unsafe_allow_html=True)
 
@@ -712,65 +770,30 @@ with tabs[4]:
     else:
         st.dataframe(saved_invoices, use_container_width=True, hide_index=True)
 
-# --- 6. تبويب الدليل الشامل المفصل + المساعد الذكي التفاعلي ---
 with tabs[5]:
-    g_col1, g_col2 = st.columns([1.3, 1])
-    
-    with g_col1:
-        st.subheader("📖 الدليل الشامل لاستخدام النظام باحترافية")
-        st.markdown("""
-        <div class="guide-box">
-            <h4>1️⃣ المرحلة الأولى: تهيئة دليل خطوط الموظفين (اختياري لكن مهم جداً)</h4>
-            <p>• إذا كانت شركتك تمتلك خطوط بيزنس مسجلة باسم الشركة (أرقام فقط بدون أسماء) ومن شبكات مختلفة (فودافون، أورنج، اتصالات، وي)، انتقل إلى تبويب <b>📱 دليل الخطوط</b>.<br>
-            • أدخل رقم كل خط واسم الموظف المستلم له مرة واحدة فقط؛ سيقوم النظام بالتعرف على شبكة كل خط تلقائياً وحساب معامل الشبكات الأخرى بدقة لكل موظف على حدة.</p>
-        </div>
-        <div class="guide-box">
-            <h4>2️⃣ المرحلة الثانية: استخراج ملفات سجل المكالمات (CSV)</h4>
-            <p>• <b>في حالة السنترال السحابي أو الداخلي (VoIP / Call Center):</b> ادخل على تقارير المكالمات (CDR) في السنترال واضغط على تصدير بصيغة <b>CSV</b>.<br>
-            • <b>في حالة هواتف الأندرويد للمندوبين:</b> حمّل تطبيق <i>Call Log Backup & Restore</i> من متجر جوجل، وصدّر المكالمات بصيغة <b>CSV</b>، ثم غيّر اسم الملف ليصبح باسم الموظف (مثلاً: <code>أحمد_علي.csv</code>).</p>
-        </div>
-        <div class="guide-box">
-            <h4>3️⃣ المرحلة الثالثة: ضبط إعدادات الباقة والتسعير من القائمة الجانبية</h4>
-            <p>• اختر <b>نظام حساب الباقات:</b> (باقة شركات موحدة تضم كل الموظفين معاً، أو باقة مستقلة لكل موظف على حدة).<br>
-            • أدخل رصيد الوحدات، ومعامل الشبكات الأخرى (الافتراضي 5 وحدات للدقيقة)، وسعر الدقيقة الإضافية خارج الباقة، ونسبة الضريبة (14%).</p>
-        </div>
-        <div class="guide-box">
-            <h4>4️⃣ المرحلة الرابعة: رفع الملفات وتحليل النتائج وإصدار الفواتير</h4>
-            <p>• اضغط على <b>Browse files</b> في أعلى الصفحة، ويمكنك تحديد 10 أو 20 ملفاً معاً ورفعها بضغطة واحدة.<br>
-            • سيستبعد النظام تلقائياً المكالمات غير المجابة (0 ثانية)، ويعرض لك في تبويب <b>📊 الملخص</b> ترتيب الموظفين الأكثر استهلاكاً.<br>
-            • من تبويب <b>🧾 الفاتورة الرسمية</b> يمكنك إصدار فاتورة للشركة بالكامل أو اختيار موظف محدد لإصدار فاتورته الخاصة وطباعتها (<code>Ctrl + P</code>).</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with g_col2:
-        st.subheader("🤖 المساعد الذكي (اسأل أي سؤال)")
-        st.caption("اسأل المساعد عن أي خطوة أو ميزة في البرنامج وسيجيبك فوراً:")
-        
-        # أزرار أسئلة سريعة بضغطة واحدة
-        q_b1, q_b2 = st.columns(2)
-        with q_b1:
-            if st.button("كيف أرفع ملفات الموظفين؟", use_container_width=True):
-                st.session_state.chat_history.append({"role": "user", "content": "كيف أرفع ملفات الموظفين؟"})
-                st.session_state.chat_history.append({"role": "assistant", "content": get_smart_bot_reply("رفع ملفات")})
-                st.rerun()
-        with q_b2:
-            if st.button("كيف أتعامل مع تعدد الشبكات؟", use_container_width=True):
-                st.session_state.chat_history.append({"role": "user", "content": "كيف أتعامل مع تعدد الشبكات؟"})
-                st.session_state.chat_history.append({"role": "assistant", "content": get_smart_bot_reply("تعدد الشبكات")})
-                st.rerun()
-
-        chat_container = st.container(height=420)
-        with chat_container:
-            for msg in st.session_state.chat_history:
-                with st.chat_message(msg["role"]):
-                    st.markdown(msg["content"])
-
-        user_q_in = st.chat_input("اكتب سؤالك للمساعد الذكي هنا...", key="inside_chat")
-        if user_q_in:
-            st.session_state.chat_history.append({"role": "user", "content": user_q_in})
-            reply = get_smart_bot_reply(user_q_in)
-            st.session_state.chat_history.append({"role": "assistant", "content": reply})
-            st.rerun()
+    st.subheader("📖 الدليل الشامل لاستخدام النظام باحترافية")
+    st.markdown("""
+    <div class="guide-box">
+        <h4>1️⃣ المرحلة الأولى: تهيئة دليل خطوط الموظفين</h4>
+        <p>• إذا كانت شركتك تمتلك خطوط بيزنس مسجلة باسم الشركة (أرقام فقط بدون أسماء) ومن شبكات مختلفة، انتقل إلى تبويب <b>📱 دليل الخطوط</b>.<br>
+        • أدخل رقم كل خط واسم الموظف المستلم له مرة واحدة فقط؛ سيقوم النظام بالتعرف على شبكة كل خط تلقائياً وحساب معامل الشبكات الأخرى بدقة لكل موظف على حدة.</p>
+    </div>
+    <div class="guide-box">
+        <h4>2️⃣ المرحلة الثانية: استخراج ملفات سجل المكالمات (CSV)</h4>
+        <p>• <b>في حالة السنترال (VoIP / Call Center):</b> صدّر تقرير المكالمات (CDR) بصيغة <b>CSV</b>.<br>
+        • <b>في حالة هواتف الأندرويد للمندوبين:</b> حمّل تطبيق <i>Call Log Backup & Restore</i> وصدّر المكالمات بصيغة <b>CSV</b>، ثم غيّر اسم الملف ليصبح باسم الموظف (مثلاً: <code>أحمد_علي.csv</code>).</p>
+    </div>
+    <div class="guide-box">
+        <h4>3️⃣ المرحلة الثالثة: ضبط إعدادات الباقة والتسعير من القائمة الجانبية</h4>
+        <p>• اختر <b>نظام حساب الباقات:</b> (باقة شركات موحدة تضم كل الموظفين معاً، أو باقة مستقلة لكل موظف على حدة).<br>
+        • أدخل رصيد الوحدات، ومعامل الشبكات الأخرى (الافتراضي 5 وحدات للدقيقة)، وسعر الدقيقة الإضافية خارج الباقة، ونسبة الضريبة (14%).</p>
+    </div>
+    <div class="guide-box">
+        <h4>4️⃣ المرحلة الرابعة: رفع الملفات وتحليل النتائج وإصدار الفواتير</h4>
+        <p>• اضغط على <b>Browse files</b> في أعلى الصفحة، ويمكنك تحديد 10 أو 20 ملفاً معاً ورفعها بضغطة واحدة.<br>
+        • من تبويب <b>🧾 الفاتورة الرسمية</b> يمكنك إصدار فاتورة للشركة بالكامل أو اختيار موظف محدد لإصدار فاتورته الخاصة وطباعتها (<code>Ctrl + P</code>).</p>
+    </div>
+    """, unsafe_allow_html=True)
 
 if st.session_state.username == "admin":
     with tabs[6]:
