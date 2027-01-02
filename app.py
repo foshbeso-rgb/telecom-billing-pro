@@ -157,25 +157,35 @@ st.markdown(f"""
         color: #ffffff !important;
         margin: 0;
     }}
-    [data-testid="stPopover"] {{
-        position: fixed;
-        bottom: 25px;
-        left: 25px;
-        z-index: 99999;
-    }}
-    [data-testid="stPopover"] > button {{
+        /* تحويل زر المساعد الذكي إلى دائرة عائمة صغيرة مثل أيقونة الواتساب */
+    [data-testid="stPopover"] {
+        position: fixed !important;
+        bottom: 25px !important;
+        left: 25px !important;
         width: 60px !important;
         height: 60px !important;
+        z-index: 99999 !important;
+    }
+    [data-testid="stPopover"] > button {
+        width: 60px !important;
+        height: 60px !important;
+        min-width: 60px !important;
+        max-width: 60px !important;
         border-radius: 50% !important;
         background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%) !important;
         color: #ffffff !important;
-        font-size: 24px !important;
+        font-size: 26px !important;
         box-shadow: 0 6px 20px rgba(13, 110, 253, 0.45) !important;
         border: 2px solid #ffffff !important;
         padding: 0 !important;
-    }}
-    [data-testid="stPopover"] > button svg {{
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    [data-testid="stPopover"] > button svg {
         display: none !important;
+    }
+
     }}
     .guide-box {{
         background-color: #f8f9fa !important;
